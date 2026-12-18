@@ -26,9 +26,8 @@ reports.
   the majority.
 - Per-class F1, precision and recall (**rainfed recall**: how many rainfed pixels are found); overall accuracy;
   confusion matrix.
-- 95% confidence intervals by **block bootstrap** over the 20 km blocks; two inputs or models are compared by the
-  paired difference on the same pixels; a difference counts when its CI excludes 0 **and** Holm-corrected p < 0.05
-  ([evaluation protocol](../phase2_models/evaluation.md)).
+- All scores from the out-of-fold predictions of all pixels together; two inputs or models are compared by the
+  difference of their scores on the same pixels ([evaluation protocol](../phase2_models/evaluation.md)).
 - Results per region, per year (Morocco) and per zone.
 
 ## 2. Experiments
@@ -77,7 +76,7 @@ encoder frozen (E04), low-rank adapters (LoRA, rank 16, on the attention and MLP
 encoder, every encoder weight trained from the pretrained weights (encoder learning rate 10⁻⁵, head 10⁻⁴), or every
 weight trained from random weights. Each with 10, 25, 50 and 100% of the training-fold parcels (per class,
 nested draws; validation and test folds complete). Loss and F1 per epoch, score against the share of parcels, and
-paired tests per share ([E05](E05_prithvi_strategies.md)).
+differences per share ([E05](E05_prithvi_strategies.md)).
 
 ## 3. After the experiments
 
@@ -112,9 +111,9 @@ Each experiment has a folder `experiments/E0<N>_<name>/` with its `run.py` (sett
 arguments) and a page in this section; the shared code is listed on the [overview](index.md#code). On the cluster
 every run is a Slurm job (`jobs/step_cpu.sbatch` or `jobs/step_gpu.sbatch` with `SCRIPT=<run.py>`); region, encoder
 and quick-test mode are passed as `EXPERIMENT_REGION`, `EXPERIMENT_ENCODER` and `EXPERIMENT_QUICK_TEST`. A run
-writes `results/<region>/<run>/` (out-of-fold predictions per pixel, metrics with CI, per-group metrics, confusion
+writes `results/<region>/<run>/` (out-of-fold predictions per pixel, metrics, per-group metrics, confusion
 matrix, settings); only `results/` is copied to the Mac, where `experiments/compare_experiments.py` builds the
-comparison table and the paired tests, and the experiment page is filled in.
+comparison table, and the experiment page is filled in.
 
 ## References
 

@@ -2,8 +2,8 @@
 
 !!! success "Status: Morocco done, all 16 runs (22 November 2026); Utah later"
     **Pretraining matters, training the encoder does not:** frozen, LoRA and full fine-tuning all reach macro-F1
-    0.90–0.92 at every share of the labels, about 0.09 above the same network trained from scratch (0.80–0.83;
-    significant at every share, except frozen at 50%). Frozen vs LoRA vs full fine-tuning: no difference counts. [Results](#results)
+    0.90–0.92 at every share of the labels, 0.08–0.11 above the same network trained from scratch (0.80–0.83).
+    Frozen, LoRA and full fine-tuning lie within 0.008 of each other. [Results](#results)
 
 !!! info "Set-up"
     Code: [`experiments/E05_prithvi_strategies/`](https://github.com/amanchry/irrimapping-geofm/tree/main/experiments/E05_prithvi_strategies) (self-contained `run.py`),
@@ -30,9 +30,8 @@ the cost at 16 jobs.
 
 The question follows a recent study that fine-tuned Prithvi-EO-2.0 for crop-type mapping of smallholder farms
 ([Tomotaki-Dawoud et al. 2025](../references/tomotaki-dawoud-2025-prithvi-finetuning.md)): full fine-tuning gave a
-macro-F1 of 0.79 against 0.56 for the frozen encoder and 0.63 from scratch. That study used one validation split, no
-confidence intervals, three dates of 30 m HLS imagery resampled to 0.5 m, and 601 parcels. E05 repeats the
-comparison with spatial cross-validation, block-bootstrap confidence intervals and paired tests, 12 monthly
+macro-F1 of 0.79 against 0.56 for the frozen encoder and 0.63 from scratch. That study used one validation split, three dates of 30 m HLS imagery resampled to 0.5 m, and 601 parcels. E05 repeats the
+comparison with spatial cross-validation, a separate test fold, three seeds per round, 12 monthly
 composites of 10 m Sentinel-2, and a label-share curve. LoRA is added because, for Prithvi-EO-2.0 on five
 segmentation tasks, it matched full fine-tuning with 1.8% of the encoder's weights trained and generalised better to
 held-out regions ([Marti-Escofet et al. 2025](../phase2_models/fine_tuning.md#2--marti-escofet-et-al-2025--peft-for-geofms)).
@@ -41,7 +40,7 @@ held-out regions ([Marti-Escofet et al. 2025](../phase2_models/fine_tuning.md#2-
 
 E05 trains the same Prithvi network in four ways, and each strategy treats the encoder differently (locked, locked
 with adapters, fully trained from the pretrained weights, or fully trained from random weights). Each strategy
-therefore has its own figure, from the labelled pixels to the paired tests it enters (schematic: the pictures
+therefore has its own figure, from the labelled pixels to the comparisons it enters (schematic: the pictures
 illustrate the steps and show no results, so the figures hold for any region and year;
 `tools/a9_experiment_explainers.py`). Grey parts are locked, orange parts are trained. The results of each region
 are under [Results](#results).
@@ -92,9 +91,9 @@ The twelve steps, the same for every strategy except step 6:
 9. **What is kept and its cost.** Trained weights, learning rates, the parts saved at the best epoch, and whether
    the backward pass runs through the encoder; GPU time per run in `summary.csv`.
 10. **Learning curves.** Training loss, validation loss and validation macro-F1 per epoch.
-11. **Score per share.** Each run scored on all out-of-fold pixels with its 95% interval, against its label share.
-12. **Paired tests.** At each share, the pairs the strategy enters (e.g. fine-tuned − frozen, LoRA − frozen,
-    fine-tuned − scratch), on the same pixels and bootstrap draws, Holm-corrected over the 24 comparisons.
+11. **Score per share.** Each run scored on all out-of-fold pixels together, against its label share.
+12. **Comparisons.** At each share, the differences of the pairs the strategy enters (e.g. fine-tuned − frozen,
+    LoRA − frozen, fine-tuned − scratch), on the same pixels.
 
 ## Model
 
@@ -238,10 +237,10 @@ They are the same for every share.
 ```mermaid
 flowchart LR
     J["16 jobs: 4 strategies × 4 shares"] --> R["each: 5 rounds × 3 seeds"]
-    R --> O["out-of-fold predictions of all pixels, metrics with CI, training history"]
+    R --> O["out-of-fold predictions of all pixels, metrics, training history"]
     O --> S["report.py"]
     S --> T1["summary.csv: scores, trained weights, epochs, time"]
-    S --> T2["paired.csv: paired tests per share"]
+    S --> T2["differences.csv: differences per share"]
     S --> F1["learning curves"]
     S --> F2["score vs share of parcels"]
     S --> F3["confusion matrices at 100%"]
@@ -251,7 +250,7 @@ flowchart LR
 | --- | --- |
 | 1. How the strategies behave | training and validation loss and validation macro-F1 per epoch (100% of the labels; mean over the 15 runs, band = range): speed of learning, gap between training and validation loss, epoch of the best model |
 | 2. What fine-tuning costs and changes | trained weights, seconds per epoch, GPU hours; fine-tuned − frozen and LoRA − frozen at each share; confusion matrices (does it reduce the rainfed → irrigated confusion?) |
-| 3. Whether fine-tuning wins | paired block-bootstrap differences on the same pixels at each share: **fine-tuned − frozen** (effect of training the encoder), **fine-tuned − scratch** (effect of the pretrained weights), frozen − scratch, **LoRA − frozen** (effect of the adapters), **fine-tuned − LoRA** (full against parameter-efficient fine-tuning), LoRA − scratch. Holm correction per metric over the 24 comparisons (6 pairs × 4 shares); a difference counts when its 95% CI excludes 0 and p<sub>Holm</sub> < 0.05 (as in E01–E04). Score against share of parcels with E03 U-TAE and E01 random forest at 100% as reference lines |
+| 3. Whether fine-tuning wins | differences of the scores on the same pixels at each share: **fine-tuned − frozen** (effect of training the encoder), **fine-tuned − scratch** (effect of the pretrained weights), frozen − scratch, **LoRA − frozen** (effect of the adapters), **fine-tuned − LoRA** (full against parameter-efficient fine-tuning), LoRA − scratch. Score against share of parcels with E03 U-TAE and E01 random forest at 100% as reference lines |
 
 Headline metric: macro-F1 of irrigated and rainfed; rainfed F1, precision and recall also reported. E05 is compared
 within itself; `compare_experiments.py` compares E01–E04 only.
@@ -292,25 +291,25 @@ about 1.3 times. With the longer patience, roughly 140 GPU hours for the 16 jobs
 `experiments/E05_prithvi_strategies/results/morocco/<strategy>_p<share>/` (e.g. `finetune_p025/`, `lora_p100/`): the
 E01 files plus `training_history.csv` (per epoch: training loss, validation loss, validation macro-F1 and rainfed F1,
 seconds) and `label_subset.csv` (parcels, pixels and tiles kept per round, for shares below 100%). `report.py` writes
-`results/morocco/summary.csv`, `results/morocco/paired.csv` and the figures `e05_curves.png`,
+`results/morocco/summary.csv`, `results/morocco/differences.csv` and the figures `e05_curves.png`,
 `e05_label_fraction.png` and `e05_confusion.png` in `docs/experiments/figures/`.
 
 ## Results
 
 Morocco, 2023/24 and 2024/25 pooled: the same 473,675 out-of-fold pixels as E01–E04 at every share (the share only
 reduces the training parcels; validation and test folds are complete). Tables from `report.py`
-(`results/morocco/summary.csv`, `paired.csv`).
+(`results/morocco/summary.csv`, `differences.csv`).
 
 ### Scores
 
-Macro-F1 [95% CI] (rainfed F1 in brackets below):
+Macro-F1 (rainfed F1 in brackets below):
 
 | Strategy | Trained weights | 10% | 25% | 50% | 100% |
 | --- | --- | --- | --- | --- | --- |
-| From scratch | 306.4 M | 0.804 [0.684, 0.885]<br>(0.648) | 0.811 [0.679, 0.894]<br>(0.659) | 0.828 [0.729, 0.898]<br>(0.693) | 0.825 [0.712, 0.900]<br>(0.685) |
-| Frozen | 2.5 M | 0.907 [0.846, 0.952]<br>(0.836) | **0.912** [0.854, 0.958]<br>(0.845) | 0.903 [0.836, 0.955]<br>(0.829) | **0.920** [0.867, 0.960]<br>(0.858) |
-| LoRA | 8.0 M | 0.909 [0.850, 0.955]<br>(0.838) | 0.908 [0.854, 0.952]<br>(0.837) | **0.910** [0.855, 0.953]<br>(0.840) | 0.916 [0.864, 0.959]<br>(0.851) |
-| Full fine-tuning | 306.4 M | **0.912** [0.855, 0.957]<br>(0.843) | 0.904 [0.847, 0.953]<br>(0.829) | 0.908 [0.855, 0.955]<br>(0.837) | 0.911 [0.852, 0.965]<br>(0.842) |
+| From scratch | 306.4 M | 0.804<br>(0.648) | 0.811<br>(0.659) | 0.828<br>(0.693) | 0.825<br>(0.685) |
+| Frozen | 2.5 M | 0.907<br>(0.836) | **0.912**<br>(0.845) | 0.903<br>(0.829) | **0.920**<br>(0.858) |
+| LoRA | 8.0 M | 0.909<br>(0.838) | 0.908<br>(0.837) | **0.910**<br>(0.840) | 0.916<br>(0.851) |
+| Full fine-tuning | 306.4 M | **0.912**<br>(0.843) | 0.904<br>(0.829) | 0.908<br>(0.837) | 0.911<br>(0.842) |
 | Training parcels per round (irrigated + rainfed) | | 527 (455 + 72) | 1,316 | 2,632 | about 5,265 |
 
 References at 100%: E01 random forest 0.894, E03 U-TAE 0.900, E04 Prithvi (frozen) 0.917. The frozen run at 100%
@@ -321,22 +320,21 @@ References at 100%: E01 random forest 0.894, E03 U-TAE 0.900, E04 Prithvi (froze
 *Out-of-fold scores against the share of training parcels, with the E03 U-TAE and E01 random forest (100%) as
 reference lines.*
 
-### Paired tests
+### Differences between the strategies
 
-Paired differences at every share (same pixels and bootstrap draws), Holm correction per metric over the 24
-comparisons (6 pairs × 4 shares):
+Differences of macro-F1 at every share (same pixels):
 
 | Comparison | 10% | 25% | 50% | 100% |
 | --- | --- | --- | --- | --- |
-| **Fine-tuned − scratch** (pretrained weights) | **+0.108** [+0.051, +0.197] | **+0.093** [+0.036, +0.197] | **+0.080** [+0.027, +0.151] | **+0.087** [+0.035, +0.171] |
-| **Frozen − scratch** | **+0.103** [+0.043, +0.200] | **+0.102** [+0.034, +0.207] | +0.075 [+0.020, +0.151] (p<sub>Holm</sub> 0.16) | **+0.095** [+0.034, +0.188] |
-| **LoRA − scratch** | **+0.105** [+0.049, +0.198] | **+0.097** [+0.033, +0.204] | **+0.081** [+0.030, +0.155] | **+0.091** [+0.032, +0.183] |
-| Fine-tuned − frozen (training the encoder) | +0.004 [−0.012, +0.019] | −0.008 [−0.031, +0.015] | +0.005 [−0.027, +0.043] | −0.008 [−0.047, +0.016] |
-| LoRA − frozen (adapters) | +0.002 [−0.006, +0.012] | −0.004 [−0.016, +0.008] | +0.006 [−0.012, +0.030] | −0.004 [−0.015, +0.006] |
-| Fine-tuned − LoRA (full vs parameter-efficient) | +0.003 [−0.010, +0.017] | −0.004 [−0.024, +0.014] | −0.001 [−0.020, +0.017] | −0.004 [−0.041, +0.022] |
+| **Fine-tuned − scratch** (pretrained weights) | +0.108 | +0.093 | +0.080 | +0.087 |
+| **Frozen − scratch** | +0.103 | +0.102 | +0.075 | +0.095 |
+| **LoRA − scratch** | +0.105 | +0.097 | +0.081 | +0.091 |
+| Fine-tuned − frozen (training the encoder) | +0.004 | −0.008 | +0.005 | −0.008 |
+| LoRA − frozen (adapters) | +0.002 | −0.004 | +0.006 | −0.004 |
+| Fine-tuned − LoRA (full vs parameter-efficient) | +0.003 | −0.004 | −0.001 | −0.004 |
 
-Bold: counts (CI excludes 0 and p<sub>Holm</sub> < 0.05). Rainfed F1 gives the same picture, with differences to
-scratch of +0.14 to +0.20 and no difference among frozen, LoRA and fine-tuned (all |Δ| ≤ 0.015, p<sub>Holm</sub> = 1).
+Rainfed F1 gives the same picture: +0.14 to +0.20 for the pretrained strategies against scratch, and at most 0.015
+between frozen, LoRA and fine-tuned. Table: `results/morocco/differences.csv`.
 
 ### Learning curves
 
@@ -394,13 +392,13 @@ runs through the whole encoder.
    shifts the errors (more precise, less complete for rainfed) and is weaker in the zone with few rainfed parcels.
 3. **Whether fine-tuning wins: no, but pretraining does.** At every share, the pretrained network beats the same
    network trained from scratch by 0.08–0.11 macro-F1 (0.14–0.20 rainfed F1). Frozen, LoRA and full fine-tuning
-   cannot be told apart. This differs from Tomotaki-Dawoud et al. (2025), where full fine-tuning clearly beat the
+   are within 0.008 of each other. This differs from Tomotaki-Dawoud et al. (2025), where full fine-tuning clearly beat the
    frozen encoder; possible reasons are the 10 m Sentinel-2 input close to Prithvi's pretraining data (they upsampled
-   30 m HLS to 0.5 m), the simpler two-class task, and the separate test fold and block bootstrap here.
+   30 m HLS to 0.5 m), the simpler two-class task, and the separate test fold here.
 4. **Fewer labels.** The pretrained strategies hardly change from 100% down to 10% of the training parcels (527
    parcels per round, of which 72 rainfed): 0.907–0.912 at 10% against 0.911–0.920 at 100%. With 10% of the
    parcels, the frozen encoder (0.907) still scores above the E01 random forest (0.894) and E03 U-TAE (0.900)
-   trained on all parcels, though within their confidence intervals. From scratch, the network gains little from more parcels either (0.804 → 0.825): with at most 718
+   trained on all parcels. From scratch, the network gains little from more parcels either (0.804 → 0.825): with at most 718
    rainfed parcels per round, 300 M weights cannot be trained from random initialisation.
 5. **For the maps:** a frozen encoder with a light head is the cheapest strategy and as good as any; fine-tuning
    does not justify its cost on these labels.

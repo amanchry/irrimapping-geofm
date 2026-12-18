@@ -62,9 +62,9 @@ Dice loss, all training data (Table 1 of the paper):
 
 ## Differences and limitations
 
-- **Very small dataset and a single split:** 601 parcels, one random train / validation split, no repeated runs, no
-  confidence intervals or tests, and the best model is chosen and scored on the same validation set. The differences
-  may partly reflect chance; E05 uses spatial folds, 3 seeds, a separate test fold and block-bootstrap tests.
+- **Very small dataset and a single split:** 601 parcels, one random train / validation split, no repeated runs,
+  and the best model is chosen and scored on the same validation set. The differences
+  may partly reflect chance; E05 uses spatial folds, 3 seeds and a separate test fold.
 - **Strong upsampling:** 30 m HLS resampled to 0.5 m (factor 60) means the encoder sees blocky images far from its
   pretraining scale. This may explain the weak frozen encoder: its features do not suit these inputs, and fine-tuning
   can correct that. E05 uses 10 m Sentinel-2 tiles close to Prithvi's pretraining data (30 m HLS), so the frozen encoder

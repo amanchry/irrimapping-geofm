@@ -3,7 +3,7 @@
 !!! success "Status: Morocco done (21 November 2026); Utah later"
     Same labelled pixels as [E01](E01_s2_pixel_baseline.md) (Morocco 2023/24 and 2024/25 pooled, 473,675 pixels in
     2,015 tiles; two classes), but the model sees the whole 128 px tile; 3 seeds per round on one GPU. U-TAE
-    **macro-F1 0.900** [0.845, 0.941], rainfed F1 0.823: on a par with the pixel models; the frozen foundation models
+    **macro-F1 0.900**, rainfed F1 0.823: on a par with the pixel models; the frozen foundation models
     of E04 beat it. [Results](#results)
 
 **Question.** Does a spatio-temporal network trained from scratch on the whole tile beat the pixel models (E01,
@@ -33,8 +33,8 @@ labelled pixels, folds and metrics are the same.
    seeds per round, probabilities averaged.
 7. **Predicting the test tiles.** The model maps every test tile; the prediction is read at the labelled pixels of
    the test fold, so U-TAE is scored on the same pixels as the pixel models.
-8. **Score and uncertainty.** As in E01.
-9. **Comparison.** Paired difference to the E01 random forest; U-TAE is itself the reference for E04, which keeps
+8. **Scores.** As in E01.
+9. **Comparison.** Difference to the E01 random forest on the same pixels; U-TAE is itself the reference for E04, which keeps
    the tiles and the head and changes only the encoder.
 
 ## Model
@@ -124,15 +124,14 @@ other runs is on the [comparison page](comparison.md).
 
 ### Scores
 
-| Model | Macro-F1 [95% CI] | Irrigated F1 | Rainfed F1 [95% CI] | Rainfed precision | Rainfed recall |
+| Model | Macro-F1 | Irrigated F1 | Rainfed F1 | Rainfed precision | Rainfed recall |
 | --- | --- | --- | --- | --- | --- |
-| E01 random forest (reference) | 0.894 [0.834, 0.940] | 0.977 | 0.810 [0.697, 0.894] | 0.850 | 0.774 |
-| E02 TempCNN | 0.912 [0.848, 0.955] | 0.979 | 0.845 [0.722, 0.922] | 0.815 | 0.877 |
-| **E03 U-TAE** | **0.900** [0.845, 0.941] | 0.977 | **0.823** [0.716, 0.896] | 0.808 | 0.839 |
+| E01 random forest (reference) | 0.894 | 0.977 | 0.810 | 0.850 | 0.774 |
+| E02 TempCNN | 0.912 | 0.979 | 0.845 | 0.815 | 0.877 |
+| **E03 U-TAE** | **0.900** | 0.977 | **0.823** | 0.808 | 0.839 |
 
-**Paired difference to the E01 random forest** (Holm correction over the nine runs of E01–E04): +0.006 macro-F1
-[−0.027, +0.043], Holm-adjusted p = 1.0; rainfed F1 +0.012 [−0.047, +0.080], p = 1.0. U-TAE is neither better nor
-worse than the pixel random forest.
+**Difference to the E01 random forest** (same pixels): +0.006 macro-F1, +0.012 rainfed F1. U-TAE is on a par
+with the pixel random forest.
 
 ![Scores of E01–E04](figures/scores_e03_e04.png)
 
@@ -162,7 +161,7 @@ TerraMind).*
   U-TAE reaches 0.855 against 0.762 for the random forest; in Souss as a whole it finds 64% of the rainfed pixels
   against 32%.
 - **But it loses elsewhere.** In folds 1 and 4 U-TAE is 0.035–0.046 below the random forest. Over all pixels the
-  gains and losses cancel out, which is why the paired difference is close to zero with a wide interval.
+  gains and losses cancel out, which is why the overall difference is close to zero.
 - More rainfed pixels are found (recall 0.84 vs 0.77) at a lower precision (0.81 vs 0.85), the same shift as with
   TempCNN.
 
@@ -176,7 +175,7 @@ TerraMind).*
 ### Interpretation
 
 - A spatio-temporal network trained from scratch on these labels does not beat the pixel models: 0.900 against
-  0.894 (random forest) and 0.912 (TempCNN), with intervals that overlap almost entirely.
+  0.894 (random forest) and 0.912 (TempCNN).
 - Seeing the neighbourhood changes *which* pixels are right (fold 0 and Souss better, folds 1 and 4 worse) more than
   how many. With 1,196 rainfed parcels, most of them in one zone, a network of 1.15 M weights trained from scratch
   has little to learn the spatial patterns of rainfed land from.

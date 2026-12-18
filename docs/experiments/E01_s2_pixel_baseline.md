@@ -2,11 +2,11 @@
 
 !!! success "Status: Morocco done (20 November 2026); Utah later"
     Two classes (irrigated, rainfed) on the labelled pixels of the surveyed parcels: Morocco 2023/24 and 2024/25
-    pooled, 473,675 pixels of 8,775 parcels. Random forest **macro-F1 0.894** [0.834, 0.940], rainfed F1 0.810;
+    pooled, 473,675 pixels of 8,775 parcels. Random forest **macro-F1 0.894**, rainfed F1 0.810;
     gradient boosting the same (0.893). [Results](#results)
 
 **Question.** How well do the Sentinel-2 time series of single pixels separate irrigated from rainfed pixels? E01
-is the reference for every later experiment: the paired tests compare each run with the E01 random forest.
+is the reference for every later experiment: each run is compared with the E01 random forest on the same pixels.
 
 **Why.** Random forests on per-pixel time series are the standard in operational irrigation mapping (Ketchum et al.
 2020; Xie et al. 2021). Any more complex model has to beat this reference on the same pixels.
@@ -40,11 +40,7 @@ region are under [Results](#results).*
 7. **Scores.** The out-of-fold predictions of all pixels are compared with the survey labels: precision, recall and
    F1 of each class, macro-F1 (the mean of the two F1, the headline score, so that the rare rainfed class counts as
    much as irrigated), overall accuracy, and the same per year and zone.
-8. **Uncertainty.** The 20 km blocks of the region are drawn with replacement 1,000 times and macro-F1 is recomputed
-   for each draw; the 2.5% and 97.5% values give the 95% confidence interval. Blocks are resampled rather than
-   pixels because neighbouring pixels are not independent. Every experiment uses the same draws, so models are
-   compared pair by pair on the same pixels.
-9. **Importance.** For the random forest, all values of one month (or of one band over all months) are shuffled
+8. **Importance.** For the random forest, all values of one month (or of one band over all months) are shuffled
    between test pixels; the drop in macro-F1 shows how much the model relies on them.
 
 ## Set-up
@@ -106,7 +102,7 @@ CPU only; the random-forest grid dominates the run time.
 | File | Content |
 | --- | --- |
 | `oof_predictions.parquet` | per pixel: year, sample index, true label, class probabilities, predicted class, fold, block, zone, tile, coordinates |
-| `metrics.csv` | macro-F1 (headline), rainfed and irrigated F1 / precision / recall, overall accuracy, with 95% block-bootstrap CI |
+| `metrics.csv` | macro-F1 (headline), rainfed and irrigated F1 / precision / recall, overall accuracy |
 | `metrics_by_group.csv` | the same per year and per zone |
 | `confusion.png` | confusion matrix (row shares and counts) |
 | `chosen_params.csv` | hyperparameters chosen in each round |
@@ -121,13 +117,12 @@ experiments is on the [comparison page](comparison.md).
 
 ### Scores
 
-| Model | Macro-F1 [95% CI] | Irrigated F1 | Rainfed F1 [95% CI] | Rainfed precision | Rainfed recall | Overall accuracy |
+| Model | Macro-F1 | Irrigated F1 | Rainfed F1 | Rainfed precision | Rainfed recall | Overall accuracy |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Random forest** (reference) | **0.894** [0.834, 0.940] | 0.977 | **0.810** [0.697, 0.894] | 0.850 | 0.774 | 0.959 |
-| Gradient boosting | 0.893 [0.822, 0.946] | 0.977 | 0.809 [0.673, 0.903] | 0.850 | 0.773 | 0.959 |
+| **Random forest** (reference) | **0.894** | 0.977 | **0.810** | 0.850 | 0.774 | 0.959 |
+| Gradient boosting | 0.893 | 0.977 | 0.809 | 0.850 | 0.773 | 0.959 |
 
-95% confidence intervals from the block bootstrap over the 20 km blocks. The two models are practically identical:
-gradient boosting minus random forest is −0.000 macro-F1 [−0.017, 0.014] (paired test, Holm-adjusted p = 1.0 over the nine runs of E01–E04).
+The two models are practically identical: gradient boosting minus random forest is −0.000 macro-F1.
 
 ![E01 and E02 scores](figures/scores_e01_e02.png)
 

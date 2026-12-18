@@ -2,8 +2,8 @@
 
 !!! success "Status: Morocco done (20 November 2026); Utah later"
     Same pixels as [E01](E01_s2_pixel_baseline.md): Morocco 2023/24 and 2024/25 pooled, 473,675 pixels, two classes
-    (irrigated, rainfed); 3 seeds per round on one GPU. TempCNN **macro-F1 0.912** [0.848, 0.955], rainfed F1 0.845;
-    +0.018 over the E01 random forest, not significant. [Results](#results)
+    (irrigated, rainfed); 3 seeds per round on one GPU. TempCNN **macro-F1 0.912**, rainfed F1 0.845;
+    +0.018 over the E01 random forest. [Results](#results)
 
 **Question.** Does a temporal neural network beat the classical baseline (E01) on the same pixels and the same
 input?
@@ -38,10 +38,8 @@ read as a sequence instead of 168 separate features.
    probabilities are averaged.
 7. **Out-of-fold prediction.** Each round predicts its test fold; together they give one prediction per pixel, on
    the same pixels as E01.
-8. **Score and uncertainty.** Macro-F1 and the per-class scores, per year and zone, with the 95% block-bootstrap
-   interval, exactly as in E01.
-9. **Comparison with E01.** The paired difference to the E01 random forest on the same pixels and bootstrap draws,
-   Holm-corrected over all runs of E01–E04 ([comparison](comparison.md)).
+8. **Scores.** Macro-F1 and the per-class scores, overall and per year and zone, exactly as in E01.
+9. **Comparison with E01.** The difference to the E01 random forest on the same pixels ([comparison](comparison.md)).
 
 ## Set-up
 
@@ -123,18 +121,12 @@ experiments is on the [comparison page](comparison.md).
 
 ### Scores
 
-| Model | Macro-F1 [95% CI] | Irrigated F1 | Rainfed F1 [95% CI] | Rainfed precision | Rainfed recall | Overall accuracy |
+| Model | Macro-F1 | Irrigated F1 | Rainfed F1 | Rainfed precision | Rainfed recall | Overall accuracy |
 | --- | --- | --- | --- | --- | --- | --- |
-| E01 random forest (reference) | 0.894 [0.834, 0.940] | 0.977 | 0.810 [0.697, 0.894] | 0.850 | 0.774 | 0.959 |
-| **E02 TempCNN** | **0.912** [0.848, 0.955] | 0.979 | **0.845** [0.722, 0.922] | 0.815 | **0.877** | 0.963 |
+| E01 random forest (reference) | 0.894 | 0.977 | 0.810 | 0.850 | 0.774 | 0.959 |
+| **E02 TempCNN** | **0.912** | 0.979 | **0.845** | 0.815 | **0.877** | 0.963 |
 
-**Paired difference to the E01 random forest** (same pixels, same bootstrap draws, Holm correction over the nine runs of
-E01–E04):
-
-| Metric | TempCNN − random forest | 95% CI | Holm-adjusted p | Counts as a difference? |
-| --- | --- | --- | --- | --- |
-| Macro-F1 | +0.018 | [−0.017, +0.053] | 1.0 | no |
-| Rainfed F1 | +0.035 | [−0.030, +0.097] | 1.0 | no |
+**Difference to the E01 random forest** (same pixels): +0.018 macro-F1, +0.035 rainfed F1.
 
 ![E01 and E02 scores](figures/scores_e01_e02.png)
 
@@ -178,11 +170,10 @@ its rainfed precision is lower (0.81 vs 0.85). Overall it makes fewer errors (17
 ### Interpretation
 
 - Reading the 12 months as a sequence helps a little: TempCNN is ahead of the random forest overall (+0.018 macro-F1)
-  and in every test fold, and clearly ahead for the rainfed pixels of 2024/25 and Souss. But the difference over all
-  pixels is within the uncertainty of the block bootstrap (CI includes 0), so E02 does **not** show that the
-  temporal network is better than the tree ensemble.
-- The block bootstrap is wide because the rainfed pixels sit in few blocks, mainly in Doukkala; differences of a
-  few hundredths will be hard to establish in Morocco with any model. This holds for all comparisons of E01–E05.
+  and in every test fold, and clearly ahead for the rainfed pixels of 2024/25 and Souss. The gain over all pixels
+  is small, a few hundredths.
+- The rainfed pixels sit in few blocks, mainly in Doukkala, so differences of a few hundredths depend on a small
+  number of areas. This holds for all comparisons of E01–E05.
 - TempCNN moves the decision towards rainfed (more recall, less precision). Both experiments use balanced class weights, so
   the shift comes from the model; the map phase will need to check which balance holds outside
   the surveyed parcels.

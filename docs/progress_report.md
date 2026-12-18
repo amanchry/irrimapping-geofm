@@ -95,7 +95,7 @@ _None yet in the two-class design_ (the earlier 3-class results were removed; [R
 
 ## Next steps
 
-1. **Morocco:** E01, E02, E03, then E04 (six encoders) and E05 (16 jobs) on the cluster; comparison and paired tests.
+1. **Morocco:** E01, E02, E03, then E04 (six encoders) and E05 (16 jobs) on the cluster; comparison table.
 2. **Utah:** rebuild the 2-class pixel samples on the cluster, then the same experiments.
 3. **Block download:** Dynamic World for all planned blocks, then Sentinel-2 and Sentinel-1 for the cropland and training blocks, of Morocco (2023/24, 2024/25) and Utah (2023/24, 2020/21) on the cluster.
 4. **Mapping phase:** check the annual Dynamic World cropland on the surveyed parcels (omission) and against the reference maps (commission).
@@ -109,4 +109,4 @@ _None yet in the two-class design_ (the earlier 3-class results were removed; [R
 | No tuning per fine-tuning strategy | a strategy may be favoured by its settings | stated in E05; small learning-rate check if the differences are small |
 | Validation complete at low label shares | low-share scores slightly optimistic for every strategy | stated in E05 |
 | Region and year partly confounded in Morocco | a "hard region" may be a "hard year" | per-year results |
-| Morocco differences not significant | wide CIs (0.09–0.14) from few, large spatial blocks | report CIs; rely on Utah for the clearer contrasts |
+| Morocco differences small and concentrated | the rainfed pixels lie in few, large spatial blocks, so the gains come from few areas | report scores per year, zone and fold; rely on Utah for the clearer contrasts |

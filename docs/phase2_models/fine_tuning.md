@@ -112,7 +112,7 @@ encoder (Marti-Escofet et al. 2025).
 ```mermaid
 flowchart TD
     A["E04 · frozen encoders + L-TAE + UPerNet<br/>(strategy 1, six GeoFMs)"] --> B["E05 · Prithvi frozen vs LoRA vs fully fine-tuned vs from scratch<br/>10 / 25 / 50 / 100% of the training parcels, Morocco first<br/>(strategies 1, 4 and 2)"]
-    B --> C{"Does fine-tuning (LoRA or full) beat the frozen encoder<br/>(paired CI excludes 0 and Holm p below 0.05)?"}
+    B --> C{"Does fine-tuning (LoRA or full) beat the frozen encoder<br/>on the same pixels?"}
     C -- "yes" --> D["Cheapest strategy that keeps the gain<br/>(LoRA if it matches full fine-tuning);<br/>optional LP-FT (5)"]
     C -- "no, or only with many labels" --> E["Frozen encoder for the maps;<br/>fine-tuning not needed"]
     D --> F["Best model → temporal and spatial test (Phase 3) → annual maps (Phase 5)"]

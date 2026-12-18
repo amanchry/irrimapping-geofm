@@ -17,7 +17,7 @@ is decided in the mapping phase, [D19](../decisions.md#d19-two-class-experiments
 | [E02](E02_temporal_nn.md) | Temporal neural network | pixel time series | TempCNN | Morocco done: macro-F1 0.912 |
 | [E03](E03_utae.md) | U-TAE from scratch | 128 px tiles | U-TAE | Morocco done: macro-F1 0.900 |
 | [E04](E04_frozen_geofm.md) | Frozen GeoFMs + decoder (RQ1) | 128 px tiles | Prithvi, Clay, TerraMind, AgriFM, Presto, TESSERA + L-TAE + UPerNet | Morocco done: best TerraMind 0.927, then Clay 0.923, AgriFM 0.921, Prithvi 0.917 |
-| [Comparison](comparison.md) | all runs of E01–E04 side by side, paired tests (RQ1) | | | |
+| [Comparison](comparison.md) | all runs of E01–E04 side by side, differences to the references (RQ1) | | | |
 | [E05](E05_prithvi_strategies.md) | Prithvi frozen, LoRA, fully fine-tuned or from scratch, with 10–100% of the training parcels (RQ2) | 128 px tiles | Prithvi-EO-2.0 + L-TAE + UPerNet (as E04) | Morocco done: frozen, LoRA, fine-tuned 0.90–0.92 at every share; from scratch 0.80–0.83 |
 
 Common set-up, metrics and run order: [experiment plan](plan.md). Data: [pixel samples](../phase1_data/pixel_samples.md).
@@ -31,10 +31,10 @@ Common set-up, metrics and run order: [experiment plan](plan.md). Data: [pixel s
 | [`experiments/E03_utae/run.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/experiments/E03_utae/run.py) | image tiles, U-TAE, tile training loop |
 | [`experiments/E04_frozen_geofm/run.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/experiments/E04_frozen_geofm/run.py) | the six foundation models (Prithvi, Clay, TerraMind, AgriFM, Presto, TESSERA), L-TAE, UPerNet head |
 | [`experiments/E05_prithvi_strategies/run.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/experiments/E05_prithvi_strategies/run.py) | Prithvi frozen, LoRA, fine-tuned or from scratch; label subsets |
-| [`experiments/compare_experiments.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/experiments/compare_experiments.py) | one table of all finished runs of E01–E04 and paired tests (block bootstrap, Holm) against the reference runs (E01 random forest, E03 U-TAE); E05 has its own tests (`experiments/E05_prithvi_strategies/report.py`) |
+| [`experiments/compare_experiments.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/experiments/compare_experiments.py) | one table of all finished runs of E01–E04 with the difference of each run to the reference runs (E01 random forest, E03 U-TAE); E05 has its own tables (`experiments/E05_prithvi_strategies/report.py`) |
 
-Every `run.py` is self-contained: pixel samples, 5-fold spatial cross-validation, class weights, metrics and block
-bootstrap are written out in each file and are identical, so a change to one of these parts must be made in every
+Every `run.py` is self-contained: pixel samples, 5-fold spatial cross-validation, class weights and metrics
+are written out in each file and are identical, so a change to one of these parts must be made in every
 `run.py`.
 
 Each experiment folder `experiments/E0<N>_<name>/` holds its `run.py` (settings at the top) and, after a run,

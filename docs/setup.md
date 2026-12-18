@@ -90,7 +90,7 @@ python data_training_prep/05_tile_quicklooks.py             # visual check of se
 # 4. Pixel samples and experiments
 python data_training_prep/06_make_pixel_samples.py          # labelled pixels, irrigated / rainfed (04_pixel_samples/<season>/)
 python experiments/E01_s2_pixel_baseline/run.py        # experiments, one at a time: E01, E02, E03, E04, E05
-python experiments/compare_experiments.py         # comparison table and paired tests
+python experiments/compare_experiments.py         # comparison table
 
 # Reference maps (data_download/; documentation and map comparison only)
 python data_download/04a_ref_esa_worldcover.py         # ESA WorldCover 2021

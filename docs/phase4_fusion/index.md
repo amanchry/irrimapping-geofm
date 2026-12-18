@@ -14,6 +14,6 @@
 | Learned fusion | a small network that weights the features of the encoders, trained under the same protocol |
 
 All strategies are compared with the best single model of [Phase 2](../phase2_models/overview.md) on the same
-out-of-fold pixels, folds and bootstrap samples ([evaluation protocol](../phase2_models/evaluation.md)). The complementarity
+out-of-fold pixels and folds ([evaluation protocol](../phase2_models/evaluation.md)). The complementarity
 of the models (different pretraining data and objectives, e.g. AgriFM with its temporal design) motivates the
 comparison. All inputs are Sentinel-2 only ([D14](../decisions.md#d14-sentinel-2-only-for-every-input)).

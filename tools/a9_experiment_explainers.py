@@ -6,7 +6,7 @@ Each figure has a strip of numbered steps on top and one panel per step (3 x 3),
 run.py. The figures read no data and show no results: the pictures (parcels, tiles, curves, bars, histograms) are
 made-up illustrations, so the same figure explains the experiment for Morocco, Utah or any other region. The
 results of a region are on the experiment pages. Steps shared by all experiments (labelled pixels, rotation over the
-folds, out-of-fold predictions, scores, block bootstrap, paired tests) are drawn by the same functions.
+folds, out-of-fold predictions, scores, differences between runs) are drawn by the same functions.
 
 Writes docs/experiments/figures/e0X_explainer.png for every experiment in EXPERIMENTS; E04 and E05 get one
 complete figure per encoder (e04_<encoder>_explainer.png, E04_ENCODERS) and per training strategy
@@ -187,63 +187,72 @@ def panel_scores(ax, n):
     ax.text(1.5 * cw, y0 + 2 * ch + 0.1, "rainfed", ha="center", fontsize=9)
     ax.text(-0.1, y0 + 1.5 * ch, "irrigated", ha="right", va="center", fontsize=8.5)
     ax.text(-0.1, y0 + 0.5 * ch, "rainfed", ha="right", va="center", fontsize=8.5)
-    ax.text(-1.4, y0 + ch, "survey label", rotation=90, ha="center", va="center", fontsize=9.5)
+    ax.text(-1.85, y0 + ch, "survey label", rotation=90, ha="center", va="center", fontsize=9.5)
     ax.text(2 * cw + 0.3, y0 + ch, "per class:\nprecision = correct / predicted\nrecall = correct / surveyed\n"
             "F1 = 2·P·R / (P + R)", va="center", fontsize=9)
     ax.add_patch(FancyBboxPatch((-0.2, 0.15), 8.6, 0.95, boxstyle="round,pad=0.05", fc="#eaf2f8", ec=LOOP_COL))
     ax.text(4.1, 0.62, "headline score:\nmacro-F1 = (F1 irrigated + F1 rainfed) / 2", ha="center", va="center",
             fontsize=9.5, color=STEP_COL, fontweight="bold")
-    blank(ax, (-1.7, 8.6), (0, y0 + 2 * ch + 0.7))
+    blank(ax, (-2.1, 8.6), (0, y0 + 2 * ch + 0.7))
     note(ax, "Macro-F1 weighs the rare rainfed class as much as the common irrigated class, so a model cannot score "
              "well by calling everything irrigated. Also reported: overall accuracy, and every score per year and per "
              "zone (metrics_by_group.csv).", y=-0.02)
     step(ax, n, "Score all out-of-fold pixels", "confusion matrix → precision, recall, F1")
 
 
-def panel_bootstrap(ax, n, rng):
-    draws = rng.normal(0.5, 0.1, 1000)
-    lo, hi = np.quantile(draws, [0.025, 0.975])
-    ax.hist(draws, bins=35, color="#c8d6e5", ec="white")
-    ax.axvline(0.5, color="k", lw=1.5)
-    for q in (lo, hi):
-        ax.axvline(q, color=LOOP_COL, lw=1.5, ls="--")
-    top = ax.get_ylim()[1]
-    ax.annotate("", xy=(hi, top * 0.92), xytext=(lo, top * 0.92), arrowprops=dict(arrowstyle="<->", color=LOOP_COL))
-    ax.text(0.5, top * 0.95, "95% confidence interval", ha="center", color=LOOP_COL, fontsize=9.5)
-    ax.text(lo - 0.01, top * 0.6, "2.5% of\nthe draws", ha="right", fontsize=8.5, color=LOOP_COL)
-    ax.text(hi + 0.01, top * 0.6, "97.5% of\nthe draws", ha="left", fontsize=8.5, color=LOOP_COL)
-    ax.text(0.505, top * 0.8, "score of\nall pixels", ha="left", fontsize=8.5)
-    ax.set_xticks([])
-    ax.set_yticks([])
-    ax.set_xlabel("macro-F1 of one bootstrap draw")
-    for sp in ["top", "right", "left"]:
-        ax.spines[sp].set_visible(False)
-    note(ax, "Draw the 20 km blocks with replacement (as many as there are), recompute macro-F1 from their pixels; "
-             "repeat 1,000 times. Blocks, not pixels, because neighbouring pixels are not independent. The same draws "
-             "serve every experiment, so models are compared pair by pair.", y=-0.07)
-    step(ax, n, "How certain is the score? Block bootstrap", "black = score of all pixels; dashed = the 95% interval")
+def panel_score_value(ax, n, title="Score", sub="one value from all out-of-fold pixels"):
+    """Worked example: confusion matrix of all out-of-fold pixels → F1 per class → macro-F1 (illustrative counts)."""
+    cm = np.array([[800, 100], [60, 240]])            # rows: survey irrigated, rainfed; columns: predicted
+    cols = [["#08306b", "#deebf7"], ["#c6dbef", "#2171b5"]]
+    cw, ch, y0 = 1.5, 0.9, 2.1
+    for i in range(2):
+        for k in range(2):
+            ax.add_patch(Rectangle((k * cw, y0 + (1 - i) * ch), cw, ch, fc=cols[i][k], ec="white", lw=2))
+            ax.text(k * cw + cw / 2, y0 + (1 - i) * ch + ch / 2, f"{cm[i, k]:,}", ha="center", va="center",
+                    fontsize=10, color="white" if cols[i][k] in ("#08306b", "#2171b5") else "black")
+    ax.text(cw, y0 + 2 * ch + 0.45, "predicted", ha="center", fontsize=9)
+    ax.text(cw / 2, y0 + 2 * ch + 0.12, "irrigated", ha="center", fontsize=8.5)
+    ax.text(1.5 * cw, y0 + 2 * ch + 0.12, "rainfed", ha="center", fontsize=8.5)
+    ax.text(-0.1, y0 + 1.5 * ch, "irrigated", ha="right", va="center", fontsize=8.5)
+    ax.text(-0.1, y0 + 0.5 * ch, "rainfed", ha="right", va="center", fontsize=8.5)
+    ax.text(-1.75, y0 + ch, "survey label", rotation=90, ha="center", va="center", fontsize=9)
+    f1 = []
+    for c in range(2):
+        p, r = cm[c, c] / cm[:, c].sum(), cm[c, c] / cm[c, :].sum()
+        f1.append(2 * p * r / (p + r))
+    oa = np.trace(cm) / cm.sum()
+    ax.text(2 * cw + 0.35, y0 + ch, f"F1 irrigated = {f1[0]:.2f}\nF1 rainfed    = {f1[1]:.2f}\n"
+            f"overall accuracy = {oa:.2f}", va="center", fontsize=9.5, family="monospace")
+    ax.add_patch(FancyBboxPatch((-0.2, 0.25), 7.6, 1.0, boxstyle="round,pad=0.05", fc="#eaf2f8", ec=LOOP_COL))
+    ax.text(3.6, 0.75, f"macro-F1 = ({f1[0]:.2f} + {f1[1]:.2f}) / 2\n= {np.mean(f1):.2f}", ha="center", va="center",
+            fontsize=10, color=STEP_COL, fontweight="bold")
+    blank(ax, (-2.0, 7.6), (0, y0 + 2 * ch + 0.75))
+    note(ax, "All out-of-fold pixels of the five rounds go into one confusion matrix, and the scores are computed once "
+             "from it: macro-F1, overall accuracy, and F1, precision and recall per class; the same per year and per "
+             "zone (metrics.csv, metrics_by_group.csv). The counts here are made up.", y=-0.02)
+    step(ax, n, title, sub)
 
 
-def panel_paired(ax, n, rng, a, b, text, sub):
-    """Paired difference of two runs on the same bootstrap draws."""
-    d = rng.normal(0.025, 0.018, 1000)
-    lo, hi = np.quantile(d, [0.025, 0.975])
-    ax.hist(d, bins=35, color="#d5e8d4", ec="white")
-    ax.axvline(0, color="#c0392b", lw=1.5)
-    ax.axvline(np.mean(d), color="k", lw=1.5)
-    for q in (lo, hi):
-        ax.axvline(q, color=LOOP_COL, lw=1.5, ls="--")
-    top = ax.get_ylim()[1]
-    ax.text(-0.002, top * 0.7, "0 = no\ndifference", ha="right", fontsize=8.5, color="#c0392b")
-    ax.annotate("", xy=(hi, top * 0.88), xytext=(lo, top * 0.88), arrowprops=dict(arrowstyle="<->", color=LOOP_COL))
-    ax.text((lo + hi) / 2, top * 0.91, "95% CI of the difference", ha="center", color=LOOP_COL, fontsize=9)
-    ax.set_xticks([])
+def panel_difference(ax, n, a, b, text, sub):
+    """Difference of the scores of two runs, both computed on the same out-of-fold pixels."""
+    va, vb = 0.83, 0.80                                   # illustrative scores
+    ax.bar([0, 1], [va, vb], width=0.55, color=[LOOP_COL, "#aab7b8"])
+    for x, v in ((0, va), (1, vb)):
+        ax.text(x, v + 0.01, f"{v:.2f}", ha="center", va="bottom", fontsize=10)
+    ax.plot([0.3, 1.45], [vb, vb], color="0.4", lw=0.8, ls=":")
+    ax.plot([0.3, 1.45], [va, va], color="0.4", lw=0.8, ls=":")
+    ax.annotate("", xy=(1.4, va), xytext=(1.4, vb), arrowprops=dict(arrowstyle="<->", color="#d62728", lw=1.5))
+    ax.text(1.47, (va + vb) / 2, f"Δ = {va:.2f} − {vb:.2f}\n   = +{va - vb:.2f}", va="center", fontsize=9.5,
+            color="#d62728")
+    ax.set_xticks([0, 1], [a, b], fontsize=9.5)
+    ax.set_xlim(-0.5, 2.2)
+    ax.set_ylim(0.6, 0.9)
     ax.set_yticks([])
-    ax.set_xlabel(f"macro-F1 of {a} − macro-F1 of {b}, per draw")
+    ax.set_ylabel("macro-F1 of all out-of-fold pixels")
     for sp in ["top", "right", "left"]:
         ax.spines[sp].set_visible(False)
-    note(ax, text, y=-0.07)
-    step(ax, n, f"Is {a} better than {b}?", sub)
+    note(ax, text, y=-0.1)
+    step(ax, n, f"Compare {a} with {b}", sub)
 
 
 def panel_early_stopping(ax, n, rng, patience, max_epochs, seeds=True, extra=""):
@@ -339,7 +348,7 @@ def draw_e01():
     fig, gs = new_figure(
         "E01 · Sentinel-2 pixel baseline: how the experiment works, from the labelled pixels to the scores",
         ["Labelled\npixels", "168 features\nper pixel", "Fill cloudy\nmonths", "Rotate folds:\ntrain · val · test",
-         "Pick settings\non validation", "Predict the\ntest fold", "Score all\npixels", "Block bootstrap\n95% CI",
+         "Pick settings\non validation", "Predict the\ntest fold", "Score all\npixels", "Compare\nHGB with RF",
          "Which months\nand bands"], loop=(4, 5, 6),
         footer="Outputs per region and model (experiments/E01_s2_pixel_baseline/results/<region>/<rf|hgb>/): "
                "oof_predictions.parquet · metrics.csv · metrics_by_group.csv · confusion.png · chosen_params.csv · "
@@ -400,7 +409,12 @@ def draw_e01():
 
     panel_oof(fig.add_subplot(gs[1, 2]), 6)
     panel_scores(fig.add_subplot(gs[2, 0]), 7)
-    panel_bootstrap(fig.add_subplot(gs[2, 1]), 8, rng)
+    panel_difference(fig.add_subplot(gs[2, 1]), 8, "HGB", "RF",
+                     "Both models predict the same out-of-fold pixels, so their scores can be subtracted directly: "
+                     "gradient boosting (HGB) minus random forest (RF). The random forest is the reference of E01–E04; "
+                     "experiments/compare_experiments.py writes the difference of every run to it (comparison.csv). "
+                     "Illustrative values.",
+                     "difference of the scores on the same pixels")
 
     ax = fig.add_subplot(gs[2, 2])
     for m in range(12):
@@ -429,7 +443,7 @@ def draw_e02():
     fig, gs = new_figure(
         "E02 · Temporal neural network (TempCNN): how the experiment works, from the labelled pixels to the scores",
         ["Labelled\npixels", "Sequence of\n12 months", "Fill and\nstandardise", "Rotate folds:\ntrain · val · test",
-         "TempCNN reads\nthe sequence", "Train, stop\nearly, 3 seeds", "Predict the\ntest fold", "Score and\n95% CI",
+         "TempCNN reads\nthe sequence", "Train, stop\nearly, 3 seeds", "Predict the\ntest fold", "Score all\npixels",
          "Compare\nwith E01"], loop=(4, 5, 6, 7),
         footer="Outputs per region (experiments/E02_temporal_nn/results/<region>/tempcnn/): oof_predictions.parquet · "
                "metrics.csv · metrics_by_group.csv · confusion.png · training_history.csv · run_config.json · run.log")
@@ -472,7 +486,7 @@ def draw_e02():
     x0 = 0
     box(ax, x0, 0.5, 1.1, 4, "12\nmonths\n×\n14\nchan-\nnels", "#7f8c8d", fs=8)
     for k in range(3):
-        box(ax, 1.5 + k * 1.35, 0.5, 1.1, 4, f"conv\nalong\ntime\n\n64\nfilters\nk = 5", LOOP_COL, fs=7.5)
+        box(ax, 1.5 + k * 1.35, 0.5, 1.1, 4, "conv\nalong\ntime\n\n64\nfilters\nk = 5", LOOP_COL, fs=7.5)
         arrow(ax, (1.15 + k * 1.35 + (0 if k == 0 else 0.25), 2.5), (1.5 + k * 1.35, 2.5))
     box(ax, 5.6, 1.0, 1.1, 3, "flatten\n→ dense\n256", "#5d6d7e", fs=8)
     arrow(ax, (5.3, 2.5), (5.6, 2.5))
@@ -492,15 +506,12 @@ def draw_e02():
                          extra="AdamW, learning rate 10⁻³, batch 512 pixels, class-weighted cross-entropy.")
     panel_oof(fig.add_subplot(gs[2, 0]), 7, what="TempCNN")
 
-    ax = fig.add_subplot(gs[2, 1])
-    panel_bootstrap(ax, 8, rng)
-    ax.set_title("8 · Score and its 95% CI\nmacro-F1, per class, per year and zone; block bootstrap", fontsize=11.5,
-                 loc="left", color=STEP_COL)
-    panel_paired(fig.add_subplot(gs[2, 2]), 9, rng, "TempCNN", "E01 RF",
-                 "For each bootstrap draw the two macro-F1 are computed on the same pixels and subtracted. TempCNN "
-                 "counts as better only if the 95% interval of the difference excludes 0 and the Holm-corrected p < "
-                 "0.05 (Holm over all runs of E01–E04). Run by experiments/compare_experiments.py.",
-                 "paired difference on the same pixels and draws")
+    panel_score_value(fig.add_subplot(gs[2, 1]), 8)
+    panel_difference(fig.add_subplot(gs[2, 2]), 9, "TempCNN", "E01 RF",
+                     "Both runs predict the same out-of-fold pixels, so their scores can be subtracted directly: the "
+                     "difference shows how much TempCNN gains or loses against the random forest of E01. Written by "
+                     "experiments/compare_experiments.py (comparison.csv). Illustrative values.",
+                     "difference of the scores on the same pixels")
     return fig
 
 
@@ -511,7 +522,7 @@ def draw_e03():
         "E03 · U-TAE from scratch: how the experiment works, from the labelled pixels to the scores",
         ["Labelled pixels\nand tiles", "Image time\nseries per tile", "Rotate folds:\ntrain · val · test",
          "U-TAE: space\nand time", "Loss at labelled\npixels only", "Train, stop\nearly, 3 seeds",
-         "Predict test\ntiles", "Score and\n95% CI", "Compare with\nE01, E04"], loop=(3, 4, 5, 6, 7),
+         "Predict test\ntiles", "Score all\npixels", "Compare with\nE01, E04"], loop=(3, 4, 5, 6, 7),
         footer="Outputs per region (experiments/E03_utae/results/<region>/utae/): oof_predictions.parquet · metrics.csv · "
                "metrics_by_group.csv · confusion.png · training_history.csv · run_config.json · run.log")
     panel_pixels(fig.add_subplot(gs[0, 0]), 1, rng, tiles=True)
@@ -556,14 +567,12 @@ def draw_e03():
     panel_early_stopping(fig.add_subplot(gs[1, 2]), 6, rng, patience=10, max_epochs=100,
                          extra="AdamW, learning rate 10⁻³, batch 4 tiles, random flips and 90° rotations.")
     panel_tile_to_pixels(fig.add_subplot(gs[2, 0]), 7)
-    ax = fig.add_subplot(gs[2, 1])
-    panel_bootstrap(ax, 8, rng)
-    ax.set_title("8 · Score and its 95% CI\nmacro-F1, per class, per year and zone; block bootstrap", fontsize=11.5,
-                 loc="left", color=STEP_COL)
-    panel_paired(fig.add_subplot(gs[2, 2]), 9, rng, "U-TAE", "E01 RF",
-                 "Paired difference on the same pixels and bootstrap draws (Holm over all runs of E01–E04). U-TAE is "
-                 "also the reference for E04: the frozen foundation models are compared with it, since both see the "
-                 "same tiles and differ only in the encoder.", "and the reference for E04")
+    panel_score_value(fig.add_subplot(gs[2, 1]), 8)
+    panel_difference(fig.add_subplot(gs[2, 2]), 9, "U-TAE", "E01 RF",
+                     "Difference of the scores on the same out-of-fold pixels. U-TAE is also the reference for E04: "
+                     "the frozen foundation models are compared with it, since both see the same tiles and differ "
+                     "only in the encoder. Written by experiments/compare_experiments.py. Illustrative values.",
+                     "and the reference for E04")
     return fig
 
 
@@ -652,11 +661,11 @@ def panel_e04_compare(ax, n, name):
         y = 2.7 - k * 1.3
         box(ax, 0, y, 3.0, 0.8, a, LOOP_COL, fs=9)
         ax.text(3.25, y + 0.4, b, va="center", fontsize=9)
-    ax.text(0, 0.35, "paired difference on the same pixels and bootstrap\ndraws; counts if its 95% CI excludes 0 and "
-            "the\nHolm-corrected p < 0.05", fontsize=8.5, color="0.3")
+    ax.text(0, 0.35, "difference of the scores (run − reference),\ncomputed on the same out-of-fold pixels",
+            fontsize=8.5, color="0.3")
     blank(ax, (-0.1, 7.2), (0, 3.9))
-    note(ax, "Every run of E01–E04 is compared with two references; Holm corrects for the many comparisons. The "
-             "answers to RQ1 are on the Comparison page.", y=-0.02)
+    note(ax, "Every run of E01–E04 is compared with the same two references: macro-F1 and rainfed F1 of the run minus "
+             "those of the reference (comparison.csv). The answers to RQ1 are on the Comparison page.", y=-0.02)
     step(ax, n, "Compare: two reference runs", "experiments/compare_experiments.py")
 
 
@@ -669,7 +678,7 @@ def draw_e04_model(key):
     fig, gs = new_figure(
         f"E04 · {c['name']}, frozen, with a trained decoder: how the experiment works, from the tiles to the scores",
         ["Labelled pixels\nand tiles", "Rotate\nfolds", "Input:\nbands, months", "Cut into\ntokens", "Frozen\nencoder",
-         "Encoder\noutput", months_step, pyr_step, "UPerNet\n→ 10 m", "Train the\nhead", "Predict,\nscore, CI",
+         "Encoder\noutput", months_step, pyr_step, "UPerNet\n→ 10 m", "Train the\nhead", "Predict,\nscore",
          "Compare with\nE01, E03"], loop=(10,), nrows=3, ncols=4, size=(22, 18.5), note_width=68, bottom=0.11,
         footer=f"Grey = frozen (pretrained, never changed) · orange = trained in E04 · shapes for one 128 × 128 px tile. "
                f"Outputs: experiments/E04_frozen_geofm/results/<region>/{key}/ (oof_predictions.parquet · metrics.csv · "
@@ -826,10 +835,8 @@ def draw_e04_model(key):
                                "the training folds; AdamW 10⁻⁴, batch 8 tiles, flips and rotations.")
     ax.set_title("10 · Train the head, stop early\nper round and seed; encoder frozen", fontsize=11.5, loc="left",
                  color=LOOP_COL)
-    ax = fig.add_subplot(gs[2, 2])
-    panel_bootstrap(ax, 11, rng)
-    ax.set_title("11 · Predict the test tiles, score, 95% CI\nread at the labelled pixels, as E01–E03", fontsize=11.5,
-                 loc="left", color=STEP_COL)
+    panel_score_value(fig.add_subplot(gs[2, 2]), 11, "Predict the test tiles, score",
+                      "read at the labelled pixels, as E01–E03")
     short = {"prithvi": "Prithvi", "clay": "Clay", "terramind": "TerraMind", "agrifm": "AgriFM", "presto": "Presto",
              "tessera": "TESSERA"}[key]
     panel_e04_compare(fig.add_subplot(gs[2, 3]), 12, short)
@@ -864,7 +871,7 @@ def draw_e05_strategy(key):
         ["Labelled pixels\nand tiles", "Four strategies:\nthis one", "Label shares\n10–100%", "Rotate\nfolds",
          "Input and\ntokens", "Encoder:\n" + ("locked" if key == "frozen" else "adapters" if key == "lora" else "trained"),
          "L-TAE +\nUPerNet head", "Train, stop\nearly", "What is kept\nand its cost", "Learning\ncurves",
-         "Score per\nshare", "Paired\ntests"], loop=(8,), nrows=3, ncols=4, size=(22, 18.5), note_width=68, bottom=0.11,
+         "Score per\nshare", "Differences\nper share"], loop=(8,), nrows=3, ncols=4, size=(22, 18.5), note_width=68, bottom=0.11,
         footer=f"Grey = locked · orange = trained. Outputs: experiments/E05_prithvi_strategies/results/<region>/"
                f"{key}_p<share>/ (oof_predictions.parquet · metrics.csv · training_history.csv · label_subset.csv)")
 
@@ -1023,22 +1030,23 @@ def draw_e05_strategy(key):
     ax = fig.add_subplot(gs[2, 2])
     x = np.arange(4)
     y = 0.62 + 0.12 * (1 - np.exp(-(x + 1) / 1.4))
-    ax.errorbar(x, y, yerr=0.035, fmt="o-", color=C_TRAIN, lw=2, capsize=3, label=c["name"])
+    ax.plot(x, y, "o-", color=C_TRAIN, lw=2, label=c["name"])
     ax.axhline(0.70, color="k", ls=":", lw=1)
-    ax.text(-0.15, 0.705, "references (E01, E03) with all labels", fontsize=8, va="bottom")
+    ax.text(3.15, 0.695, "references (E01, E03)\nwith all labels", fontsize=8, ha="right", va="top")
+    ax.set_ylim(0.6, 0.8)
     ax.set_xticks(x, ["10%", "25%", "50%", "100%"])
     ax.set_yticks([])
     ax.set_xlabel("share of the training parcels")
-    ax.set_ylabel("out-of-fold macro-F1 (95% CI)")
+    ax.set_ylabel("out-of-fold macro-F1")
     ax.legend(fontsize=8.5, loc="lower right")
     for sp in ["top", "right"]:
         ax.spines[sp].set_visible(False)
-    note(ax, "Each of the four runs predicts every labelled pixel out of fold and is scored with its block-bootstrap "
-             "CI, as in E01. Drawn against its share, the four points show how much the strategy loses with fewer "
-             "labels.", y=-0.12)
+    note(ax, "Each of the four runs predicts every labelled pixel out of fold and is scored once on all of them, as in "
+             "E01. Drawn against its share, the four points show how much the strategy loses with fewer labels.",
+         y=-0.12)
     step(ax, 11, "Score at each label share", "illustration: one point per run")
 
-    # 12 paired tests involving this strategy
+    # 12 differences involving this strategy
     ax = fig.add_subplot(gs[2, 3])
     for k, (a, b, txt) in enumerate(E05_PAIRS):
         y = 5.0 - k * 0.85
@@ -1047,10 +1055,10 @@ def draw_e05_strategy(key):
             tc="white" if on else "0.45", fs=9)
         ax.text(3.1, y + 0.32, txt, va="center", fontsize=8.8, color="black" if on else "0.6")
     blank(ax, (-0.1, 6.8), (-0.2, 5.9))
-    note(ax, f"The pairs that involve “{c['name']}” (blue) are compared at each share on the same pixels and bootstrap "
-             "draws; Holm corrects over the 24 comparisons per metric; a difference counts when its 95% CI excludes 0 "
-             "and the Holm-corrected p < 0.05 (report.py).", y=-0.02)
-    step(ax, 12, "Paired tests at each share", "the comparisons this strategy enters")
+    note(ax, f"For the pairs that involve “{c['name']}” (blue), the score of the first strategy minus that of the "
+             "second is computed at each label share, both on the same out-of-fold pixels (differences.csv, "
+             "written by report.py).", y=-0.02)
+    step(ax, 12, "Differences at each share", "the comparisons this strategy enters")
     return fig
 
 

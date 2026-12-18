@@ -215,7 +215,7 @@ garden and small fruit removed) → 6,013 in the sampled cells.
 20,000 tiles (~75 GB) per year and 15–20 times the model run time of Morocco, for
 little extra *independent* information. The statistics are limited by the rainfed class and by the number of
 spatial blocks, not by the number of fields: fields in the same block are strongly alike (89% of field pairs
-closer than 1 km share their class), and the block bootstrap counts blocks. The sample also keeps the Utah dataset
+closer than 1 km share their class), so blocks, not fields, are the independent units. The sample also keeps the Utah dataset
 close to the size of the Moroccan one (8,781 parcels), so model differences are not a matter of data volume.
 
 **Three nested units:**
@@ -384,8 +384,8 @@ years. Per round of the 5-fold rotation:
 | **B · new year, new places** | 2024, training folds | **2021, test fold** | **temporal transferability** (main result) |
 | C · new year, seen places | 2024, training folds | 2021, training-fold fields | change of imagery only (upper bound: places seen in training) |
 
-- **B − A** is the cost of the change of year, measured on identical fields (a paired comparison, so the block
-  bootstrap gives a narrow interval).
+- **B − A** is the cost of the change of year, measured on identical fields (a paired comparison on the same
+  fields).
 - Within B, the fields whose crop changed between the two years show where a new year matters most.
 - The test asks whether a model recognises irrigation in a **different year with other crops and weather**. It
   cannot test the detection of changes in irrigation (83 class changes in the whole of WRLU).

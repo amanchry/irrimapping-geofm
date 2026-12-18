@@ -67,7 +67,7 @@ available; the embeddings are released for the whole globe.
   The paper shows scores falling below about 20 valid Sentinel-2 observations, so the monthly input may cost accuracy.
 - **No spatial context in the embedding:** each pixel is encoded alone; spatial patterns must come from the head
   (here UPerNet).
-- **Evaluation design:** the benchmarks use their own splits, mostly in Europe; no irrigated / rainfed task and no
-  block-bootstrap confidence intervals. Most numbers are single runs.
+- **Evaluation design:** the benchmarks use their own splits, mostly in Europe; no irrigated / rainfed task. Most
+  numbers are single runs.
 - The text describes the temporal pooling as a GRU in the main paper and as attention pooling in the supplementary
   material.

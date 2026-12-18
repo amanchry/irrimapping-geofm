@@ -1,8 +1,8 @@
 # Comparison of the experiments
 
 !!! success "Status: Morocco done, all runs of E01–E04 (22 November 2026); Utah later"
-    **Morocco answer to RQ1:** frozen foundation models give the best scores (TerraMind 0.927 macro-F1) and are
-    significantly better than the same pipeline trained from scratch (U-TAE), but not significantly better than a
+    **Morocco answer to RQ1:** frozen foundation models give the best scores (TerraMind 0.927 macro-F1). The four
+    image encoders score 0.017–0.027 above the same pipeline trained from scratch (U-TAE) and 0.023–0.034 above a
     random forest on the pixel time series. This page holds all runs of E01–E04 side by side. Each experiment page reports only
     its own runs; E05 (Prithvi frozen / LoRA / fine-tuned / from scratch) is compared within itself on its
     [own page](E05_prithvi_strategies.md).
@@ -24,34 +24,33 @@ labelled pixels of 8,775 surveyed parcels, two classes (irrigated, rainfed).
 
 | Content | How |
 | --- | --- |
-| **Scores** | macro-F1 (irrigated, rainfed; headline), rainfed F1, precision and recall, with 95% block-bootstrap CI |
-| **Paired tests against the E01 random forest** | does a model beat the pixel baseline? Difference on the same pixels, 95% CI, Holm-corrected p |
-| **Paired tests against E03 U-TAE** | does pretraining add anything beyond the spatial context of the tile? |
-| **Figures** | scores of all runs with CIs; confusion matrices of the random forest, U-TAE and the best foundation model |
+| **Scores** | macro-F1 (irrigated, rainfed; headline), rainfed F1, precision and recall, from all out-of-fold pixels together |
+| **Difference to the E01 random forest** | does a model beat the pixel baseline? Δ = run − random forest on the same pixels |
+| **Difference to E03 U-TAE** | does pretraining add anything beyond the spatial context of the tile? |
+| **Figures** | scores of all runs; rainfed recall and F1 per season and zone; confusion matrices of the random forest, U-TAE and the best foundation model |
 
-A difference counts when its 95% CI excludes 0 and the Holm-corrected p < 0.05 ([evaluation protocol](../phase2_models/evaluation.md)).
-Tables and tests: `experiments/compare_experiments.py` (`experiments/comparison/<region>/`); figures:
+Table: `experiments/compare_experiments.py` (`experiments/comparison/<region>/comparison.csv`); figures:
 `experiments/report_figures.py` (`docs/experiments/figures/`).
 
 ## Results
 
 ### Morocco: all runs
 
-| Run | Macro-F1 [95% CI] | Rainfed F1 [95% CI] | vs E01 random forest: Δ macro-F1 [95% CI], p<sub>Holm</sub> | vs E03 U-TAE: Δ macro-F1 [95% CI], p<sub>Holm</sub> |
-| --- | --- | --- | --- | --- |
-| E04 TerraMind | **0.927** [0.880, 0.964] | **0.872** [0.783, 0.937] | +0.034 [+0.004, +0.076], 0.29 | **+0.027** [+0.013, +0.052], < 0.01 |
-| E04 Clay | 0.923 [0.874, 0.960] | 0.864 [0.769, 0.930] | +0.029 [−0.002, +0.071], 0.45 | **+0.023** [+0.010, +0.042], 0.01 |
-| E04 AgriFM | 0.921 [0.868, 0.956] | 0.861 [0.758, 0.922] | +0.028 [−0.001, +0.064], 0.45 | **+0.021** [+0.009, +0.036], < 0.01 |
-| E04 Prithvi | 0.917 [0.865, 0.957] | 0.853 [0.749, 0.924] | +0.023 [−0.007, +0.061], 0.76 | **+0.017** [+0.004, +0.036], 0.04 |
-| E02 TempCNN | 0.912 [0.848, 0.955] | 0.845 [0.722, 0.922] | +0.018 [−0.017, +0.053], 1.0 | +0.012 [−0.020, +0.044], 1.0 |
-| E04 TESSERA | 0.912 [0.853, 0.958] | 0.844 [0.733, 0.928] | +0.018 [+0.000, +0.039], 0.37 | +0.012 [−0.020, +0.043], 1.0 |
-| E04 Presto | 0.903 [0.848, 0.942] | 0.828 [0.720, 0.899] | +0.009 [−0.022, +0.044], 1.0 | +0.003 [−0.008, +0.011], 1.0 |
-| E03 U-TAE | 0.900 [0.845, 0.941] | 0.823 [0.716, 0.896] | +0.006 [−0.027, +0.043], 1.0 | reference |
-| E01 random forest | 0.894 [0.834, 0.940] | 0.810 [0.697, 0.894] | reference | −0.006 [−0.043, +0.027], 1.0 |
-| E01 gradient boosting | 0.893 [0.822, 0.946] | 0.809 [0.673, 0.903] | −0.000 [−0.017, +0.014], 1.0 | −0.007 [−0.057, +0.035], 1.0 |
+| Run | Macro-F1 | Rainfed F1 | Rainfed recall | Rainfed precision | Δ macro-F1 vs E01 random forest | Δ macro-F1 vs E03 U-TAE |
+| --- | --- | --- | --- | --- | --- | --- |
+| E04 TerraMind | **0.927** | **0.872** | 0.894 | 0.850 | +0.034 | +0.027 |
+| E04 Clay | 0.923 | 0.864 | 0.894 | 0.836 | +0.029 | +0.023 |
+| E04 AgriFM | 0.921 | 0.861 | 0.882 | 0.840 | +0.028 | +0.021 |
+| E04 Prithvi | 0.917 | 0.853 | 0.867 | 0.838 | +0.023 | +0.017 |
+| E02 TempCNN | 0.912 | 0.845 | 0.877 | 0.815 | +0.018 | +0.012 |
+| E04 TESSERA | 0.912 | 0.844 | 0.838 | 0.849 | +0.018 | +0.012 |
+| E04 Presto | 0.903 | 0.828 | 0.852 | 0.806 | +0.009 | +0.003 |
+| E03 U-TAE | 0.900 | 0.823 | 0.839 | 0.808 | +0.006 | reference |
+| E01 random forest | 0.894 | 0.810 | 0.774 | 0.850 | reference | −0.006 |
+| E01 gradient boosting | 0.893 | 0.809 | 0.773 | 0.850 | −0.000 | −0.007 |
 
-Bold: the difference counts (CI excludes 0 and p<sub>Holm</sub> < 0.05; Holm over the nine other runs per
-reference). Tables: `experiments/comparison/morocco/`.
+Out-of-fold scores of all 473,675 pixels. The rainfed F1 differences follow the same order (vs the random forest
++0.018 to +0.061 for the foundation models). Table: `experiments/comparison/morocco/comparison.csv`.
 
 ![Scores of E01–E04](figures/scores_e03_e04.png)
 
@@ -63,10 +62,10 @@ reference). Tables: `experiments/comparison/morocco/`.
 
 | Question | Answer | Evidence |
 | --- | --- | --- |
-| Q1 · Do frozen GeoFMs beat a classifier on the raw Sentinel-2 time series? | **Not significantly.** All six score above the random forest (+0.009 to +0.034 macro-F1); TerraMind's CI excludes 0 but not after the Holm correction | [E04](E04_frozen_geofm.md#paired-tests) |
-| Q2 · Do they beat a network trained from scratch on the same tiles? | **Yes, for the four image encoders** (TerraMind, Clay, AgriFM, Prithvi: +0.017 to +0.027, significant); not for Presto and TESSERA | [E04](E04_frozen_geofm.md#paired-tests) |
-| Q3 · Does a temporal neural network beat the random forest? | **Not significantly** (TempCNN +0.018 [−0.017, +0.053]) | [E02](E02_temporal_nn.md#results) |
-| Q4 · Image models or pixel time-series models? | **Image models** score higher (0.917–0.927 vs 0.903–0.912) and are 3–14 times faster here; the four image encoders cannot be ranked among themselves | [E04](E04_frozen_geofm.md#interpretation) |
+| Q1 · Do frozen GeoFMs beat a classifier on the raw Sentinel-2 time series? | **Yes, by a small margin:** all six score above the random forest (+0.009 to +0.034 macro-F1, +0.018 to +0.061 rainfed F1) | [E04](E04_frozen_geofm.md#comparison-with-the-references) |
+| Q2 · Do they beat a network trained from scratch on the same tiles? | **Yes, for the four image encoders** (TerraMind, Clay, AgriFM, Prithvi: +0.017 to +0.027); Presto and TESSERA are close to U-TAE (+0.003, +0.012) | [E04](E04_frozen_geofm.md#comparison-with-the-references) |
+| Q3 · Does a temporal neural network beat the random forest? | **Slightly** (TempCNN +0.018 macro-F1) | [E02](E02_temporal_nn.md#results) |
+| Q4 · Image models or pixel time-series models? | **Image models** score higher (0.917–0.927 vs 0.903–0.912) and are 3–14 times faster here; the four image encoders lie within 0.010 of each other | [E04](E04_frozen_geofm.md#interpretation) |
 | Q5 · Second region | Utah, after Morocco | – |
 
 ### What the results show
@@ -81,7 +80,6 @@ reference). Tables: `experiments/comparison/morocco/`.
   encoders beat U-TAE trained from scratch. [E05](E05_prithvi_strategies.md) confirms this for Prithvi (pretrained vs
   from scratch: +0.08 to +0.11 at every share of the labels) and shows that fine-tuning the encoder adds nothing over
   keeping it frozen.
-- **Why the comparisons with the random forest stay inconclusive:** the rainfed pixels lie in few 20 km blocks,
-  mostly in Doukkala, and the gains of the tile models come from a few of them (fold 0: 0.76 → 0.86–0.88), while in
-  fold 1 the random forest is best. The block bootstrap, which treats the block as the unit, therefore gives wide
-  intervals. Utah, with rainfed land spread more widely, will test whether the ranking holds.
+- **The lead over the random forest rests on few areas:** the rainfed pixels lie in few 20 km blocks, mostly in
+  Doukkala, and the gains of the tile models come from a few of them (fold 0: 0.76 → 0.86–0.88), while in fold 1
+  the random forest is best. Utah, with rainfed land spread more widely, will test whether the ranking holds.

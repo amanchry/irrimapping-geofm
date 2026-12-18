@@ -38,7 +38,7 @@ flowchart TD
     T --> E4
     T --> E5
     F --> E1
-    E1 --> R["Out-of-fold predictions →<br/>macro-F1 (irrigated, rainfed) and rainfed F1<br/>with block-bootstrap CI,<br/>paired tests (Holm)"]
+    E1 --> R["Out-of-fold predictions →<br/>macro-F1 (irrigated, rainfed) and rainfed F1<br/>of all pixels,<br/>differences between models"]
     E2 --> R
     E3 --> R
     E4 --> R
@@ -51,7 +51,7 @@ flowchart TD
 | --- | --- |
 | [RQ1 · Experiment plan](experiment_plan.md) | how E01–E04 answer RQ1, and their status |
 | [RQ2 · Fine-tuning](fine_tuning.md) | the ways to adapt a GeoFM, what E05 tests, papers to read |
-| [Evaluation protocol](evaluation.md) | task, spatial folds, fairness rules, metrics, confidence intervals, how a result is read |
+| [Evaluation protocol](evaluation.md) | task, spatial folds, fairness rules, metrics, how a result is read |
 | [Experiment plan (all experiments)](../experiments/plan.md) | shared settings of E01–E05 |
 | [Foundation models](../foundation_models/index.md) | the six GeoFMs and how each is applied |
 

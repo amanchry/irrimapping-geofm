@@ -13,7 +13,7 @@ change log).
 | --- | --- | --- |
 | Cropland extent (mapping phase only) | `data_download/02a_dynamic_world.py` | Annual Dynamic World cropland (binary 10 m, one GeoTIFF per block and agricultural year, VRT mosaic; block-wise since 25 Nov 2026), the only cropland layer; the union of 4 products is archived (24 Nov 2026); not used by the experiments ([Cropland extent](phase1_data/cropland_extent.md), [D19](decisions.md#d19-two-class-experiments-cropland-extent-in-the-mapping-phase)) |
 | Pixel samples (2 classes) | `data_training_prep/06_make_pixel_samples.py` | Morocco 2023/24 and 2024/25 done (473,675 pixels of 8,775 parcels, `04_pixel_samples/`); Utah to be rebuilt on the cluster ([page](phase1_data/pixel_samples.md)) |
-| Experiments E01–E04 (pixel-wise, 2 classes) | `experiments/` | Morocco done: RF 0.894, TempCNN 0.912, U-TAE 0.900, frozen GeoFMs 0.903–0.927 (TerraMind best; image encoders significantly above U-TAE, none above RF) ([comparison](experiments/comparison.md)) |
+| Experiments E01–E04 (pixel-wise, 2 classes) | `experiments/` | Morocco done: RF 0.894, TempCNN 0.912, U-TAE 0.900, frozen GeoFMs 0.903–0.927 (TerraMind best; image encoders 0.017–0.027 above U-TAE) ([comparison](experiments/comparison.md)) |
 | E05 · Prithvi frozen / LoRA / fully fine-tuned / from scratch (RQ2) | `experiments/E05_prithvi_strategies/` | Morocco done (16 runs): frozen, LoRA, fine-tuned tie at 0.90–0.92 at every share; from scratch 0.80–0.83 ([E05](experiments/E05_prithvi_strategies.md)) |
 | Block download (Sentinel-1/2) | `data_download/02b_s2.py`, `02c_s1.py` | Open STAC catalogues since 24 Nov 2026 ([D21](decisions.md#d21-sentinel-2-and-sentinel-1-from-open-stac-catalogues-earth-engine-only-for-dynamic-world)); all data to be downloaded again for both regions; the earlier `s2_download/` route is retired |
 | Labels, spatial folds | `data_training_prep/01`, `02` | Done: Morocco 8,781 parcels (7,585 irrigated, 1,196 rainfed); Utah 2024 6,013 fields (5,000 / 1,013) and 2021 for the temporal test; 5 folds of 20 km blocks |
@@ -32,6 +32,7 @@ Next steps
 
 | Date | Decision | Reason / reference |
 | --- | --- | --- |
+| 2026-12-18 | Scores from the out-of-fold predictions of all pixels together; models compared by the difference of their scores on the same pixels | [Evaluation protocol](phase2_models/evaluation.md) |
 | 2026-11-19 | Six foundation models: Prithvi, Clay, TerraMind, AgriFM (image patches) + Presto, TESSERA (pixel time series), same decoder and training in E03 / E05 | The pixel-wise target needs a pretrained model that works at 10 m; [Foundation models](foundation_models/index.md) |
 | 2026-11-19 | Experiments run on the existing Earth Engine tiles; wall-to-wall composites for the maps planned from STAC per 10.24 km block, after a parity check against the Earth Engine tiles | Earth Engine 48 MB request limit, about 40 h per year for Morocco's 132,616 tiles on one stream; [plan](experiments/plan.md#3-after-the-experiments) |
 | 2026-11-19 | Pixel-wise experiments E01–E05 on the same out-of-fold pixels; headline = macro-F1 of irrigated and rainfed on parcel pixels; 3-class macro-F1 also reported; no comparison with the archived parcel-wise results | [Experiment plan](experiments/plan.md) |
@@ -88,19 +89,16 @@ Next steps
 
 ## Change log (newest first)
 
-### 2026-12-18 (plain scores; bootstrap set aside)
+### 2026-12-18 (scores from all out-of-fold pixels; one E04 script per encoder)
 
-- Every `run.py` (E01–E05, and the per-encoder E04 scripts `run_<encoder>.py`) now writes `metrics.csv` with one
-  value per metric (macro-F1, overall accuracy, F1 / precision / recall per class), computed from all out-of-fold
-  pixels together; the block-bootstrap confidence intervals (`ci_low`, `ci_high`, `N_BOOT`, `BOOT_SEED`) are removed.
-  Training, predictions and the point scores are unchanged (checked: re-scoring the Morocco predictions of E01, E02,
-  E03 and all 16 E05 runs gives the same values).
-- `compare_experiments.py` writes one table per region (`comparison.csv`) with the plain difference of every run to
-  E01 random forest and E03 U-TAE; no paired tests or Holm correction. `E05_prithvi_strategies/report.py` writes
-  `differences.csv` instead of `paired.csv`; `report_figures.py` draws the scores without error bars.
-- The scripts with the bootstrap and paired tests are kept in `experiments/archive/bootstrap_scoring_2026-12-18/`,
-  to be used again when the statistical comparison is planned. Pages that still quote confidence intervals or
-  significance refer to the earlier scoring.
+- Every `run.py` (E01–E05) writes `metrics.csv` with one value per metric (macro-F1, overall accuracy, F1 / precision
+  / recall per class), computed from all out-of-fold pixels together. `compare_experiments.py` writes one table per
+  region (`comparison.csv`) with the difference of every run to E01 random forest and E03 U-TAE;
+  `E05_prithvi_strategies/report.py` writes `summary.csv` and `differences.csv`; `report_figures.py` draws the
+  scores. Experiment pages, the evaluation protocol and the results summary updated accordingly. Earlier scoring
+  scripts: `experiments/archive/bootstrap_scoring_2026-12-18/`.
+- `experiments/E04_frozen_geofm/` holds `run.py` (any of the six encoders) and one script per encoder,
+  `run_<encoder>.py` (same results, same output folder).
 
 ### 2026-12-17 (self-contained experiment scripts; `pixelwise_run/` removed)
 

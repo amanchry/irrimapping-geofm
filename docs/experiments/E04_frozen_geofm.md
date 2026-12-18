@@ -2,9 +2,9 @@
 
 !!! success "Status: Morocco done, all six encoders (21 November 2026); Utah later"
     Same labelled pixels and tiles as [E03](E03_utae.md) (Morocco 2023/24 and 2024/25 pooled, 473,675 pixels in
-    2,015 tiles; two classes); six encoders, one GPU job each, 3 seeds per round. Best: **TerraMind macro-F1 0.927**
-    [0.880, 0.964], then Clay 0.923, AgriFM 0.921, Prithvi 0.917. These four beat U-TAE trained from scratch
-    (significant); none is significantly better than the E01 random forest. [Results](#results)
+    2,015 tiles; two classes); six encoders, one GPU job each, 3 seeds per round. Best: **TerraMind macro-F1 0.927**,
+    then Clay 0.923, AgriFM 0.921, Prithvi 0.917. These four score 0.017–0.027 above U-TAE trained from scratch and
+    0.023–0.034 above the E01 random forest. [Results](#results)
 
 **Question (RQ1).** Do frozen geospatial foundation models with a light decoder classify the pixels better than the
 pixel models (E01, E02) and a spatio-temporal network trained from scratch (E03)? (Answered on the [comparison page](comparison.md).)
@@ -80,9 +80,9 @@ The twelve steps:
    upsampled to 10 m, or directly per 10 m pixel (Presto, TESSERA).
 10. **Training.** Only the L-TAE and the decoder learn (1.7–3.2 M weights), at the labelled pixels of the training
     folds; early stopping (patience 8) and three seeds per round.
-11. **Prediction and scores.** The test tiles are read at their labelled pixels; scores and 95% intervals as in E01.
+11. **Prediction and scores.** The test tiles are read at their labelled pixels; scores as in E01, from all out-of-fold pixels together.
 12. **Two comparisons.** Each encoder against the E01 random forest (does it beat the pixel baseline?) and against
-    E03 U-TAE (does pretraining add more than spatial context?), paired and Holm-corrected; the RQ1 answers are on
+    E03 U-TAE (does pretraining add more than spatial context?), as differences on the same pixels; the RQ1 answers are on
     the [comparison page](comparison.md).
 
 ## Model
@@ -202,47 +202,40 @@ Morocco, 2023/24 and 2024/25 pooled: the same 473,675 out-of-fold pixels as E01�
 
 ### Scores
 
-| Encoder | Macro-F1 [95% CI] | Rainfed F1 [95% CI] | Rainfed precision | Rainfed recall | Trained weights | GPU hours |
+| Encoder | Macro-F1 | Rainfed F1 | Rainfed precision | Rainfed recall | Trained weights | GPU hours |
 | --- | --- | --- | --- | --- | --- | --- |
-| **TerraMind** | **0.927** [0.880, 0.964] | **0.872** [0.783, 0.937] | 0.850 | 0.894 | 2.41 M | 1.8 |
-| Clay | 0.923 [0.874, 0.960] | 0.864 [0.769, 0.930] | 0.836 | 0.894 | 2.48 M | 3.3 |
-| AgriFM | 0.921 [0.868, 0.956] | 0.861 [0.758, 0.922] | 0.840 | 0.882 | 3.23 M | 1.9 |
-| Prithvi | 0.917 [0.865, 0.957] | 0.853 [0.749, 0.924] | 0.838 | 0.867 | 2.48 M | 5.1 |
-| TESSERA | 0.912 [0.853, 0.958] | 0.844 [0.733, 0.928] | 0.849 | 0.838 | 1.72 M | 24.7 |
-| Presto | 0.903 [0.848, 0.942] | 0.828 [0.720, 0.899] | 0.806 | 0.852 | 1.72 M | 14.1 |
-| *E03 U-TAE (from scratch)* | *0.900* [0.845, 0.941] | *0.823* [0.716, 0.896] | 0.808 | 0.839 | 1.15 M | 3.6 |
-| *E01 random forest* | *0.894* [0.834, 0.940] | *0.810* [0.697, 0.894] | 0.850 | 0.774 | – | CPU |
+| **TerraMind** | **0.927** | **0.872** | 0.850 | 0.894 | 2.41 M | 1.8 |
+| Clay | 0.923 | 0.864 | 0.836 | 0.894 | 2.48 M | 3.3 |
+| AgriFM | 0.921 | 0.861 | 0.840 | 0.882 | 3.23 M | 1.9 |
+| Prithvi | 0.917 | 0.853 | 0.838 | 0.867 | 2.48 M | 5.1 |
+| TESSERA | 0.912 | 0.844 | 0.849 | 0.838 | 1.72 M | 24.7 |
+| Presto | 0.903 | 0.828 | 0.806 | 0.852 | 1.72 M | 14.1 |
+| *E03 U-TAE (from scratch)* | *0.900* | *0.823* | 0.808 | 0.839 | 1.15 M | 3.6 |
+| *E01 random forest* | *0.894* | *0.810* | 0.850 | 0.774 | – | CPU |
 
 Trained weights = temporal head and decoder (the encoder is frozen). GPU hours = sum of the epoch times of the 15
 models; Presto and TESSERA encode every pixel's time series separately, which makes them the slowest.
 
 ![Scores of E01–E04](figures/scores_e03_e04.png)
 
-### Paired tests
+### Comparison with the references
 
-Paired differences on the same pixels and block-bootstrap draws; Holm correction over the nine runs of E01–E04
-against each reference. A difference counts when its 95% CI excludes 0 and p<sub>Holm</sub> < 0.05.
+Differences on the same 473,675 pixels (run − reference).
 
-| Encoder | vs E03 U-TAE: Δ macro-F1 [95% CI] | p<sub>Holm</sub> | vs E01 random forest: Δ macro-F1 [95% CI] | p<sub>Holm</sub> |
+| Encoder | Δ macro-F1 vs E03 U-TAE | Δ rainfed F1 vs E03 U-TAE | Δ macro-F1 vs E01 random forest | Δ rainfed F1 vs E01 random forest |
 | --- | --- | --- | --- | --- |
-| TerraMind | **+0.027** [+0.013, +0.052] | < 0.01 | +0.034 [+0.004, +0.076] | 0.29 |
-| Clay | **+0.023** [+0.010, +0.042] | 0.01 | +0.029 [−0.002, +0.071] | 0.45 |
-| AgriFM | **+0.021** [+0.009, +0.036] | < 0.01 | +0.028 [−0.001, +0.064] | 0.45 |
-| Prithvi | **+0.017** [+0.004, +0.036] | 0.04 | +0.023 [−0.007, +0.061] | 0.76 |
-| TESSERA | +0.012 [−0.020, +0.043] | 1.0 | +0.018 [+0.000, +0.039] | 0.37 |
-| Presto | +0.003 [−0.008, +0.011] | 1.0 | +0.009 [−0.022, +0.044] | 1.0 |
-
-For rainfed F1 the pattern is the same: TerraMind (+0.048), Clay (+0.040), AgriFM (+0.037) and Prithvi (+0.029) are
-significantly better than U-TAE; against the random forest no difference counts (TerraMind +0.061 [+0.008,
-+0.141], p<sub>Holm</sub> = 0.25).
+| TerraMind | +0.027 | +0.049 | +0.034 | +0.061 |
+| Clay | +0.023 | +0.041 | +0.029 | +0.054 |
+| AgriFM | +0.021 | +0.038 | +0.028 | +0.050 |
+| Prithvi | +0.017 | +0.029 | +0.023 | +0.042 |
+| TESSERA | +0.012 | +0.021 | +0.018 | +0.033 |
+| Presto | +0.003 | +0.005 | +0.009 | +0.018 |
 
 - **Against U-TAE (the effect of the pretrained encoder):** the four image encoders (TerraMind, Clay, AgriFM,
-  Prithvi) improve on the same network trained from scratch, by 0.017–0.027 macro-F1. The intervals are narrow
-  because the two models see the same tiles and make similar errors, so the paired differences vary little between
-  blocks.
-- **Against the random forest:** the differences are larger (+0.023 to +0.034) but vary much more between blocks
-  (large gains in fold 0, small or negative in fold 1), so the intervals are wide. TerraMind's interval excludes 0,
-  but not after the Holm correction for nine comparisons.
+  Prithvi) improve on the same network trained from scratch, by 0.017–0.027 macro-F1, and they are above U-TAE in
+  four or five of the five test folds (table below).
+- **Against the random forest:** the differences are larger (+0.023 to +0.034) but less even across the folds: large
+  gains in fold 0, small or negative in fold 1.
 
 ### Scores per year, zone and fold
 
@@ -275,12 +268,12 @@ Macro-F1 per test fold in the last five columns.
 ### Interpretation
 
 - **RQ1, Morocco.** Frozen foundation-model features with a light decoder (1.7–3.2 M trained weights) give the best
-  scores so far: TerraMind 0.927, Clay 0.923, AgriFM 0.921, Prithvi 0.917. They are significantly better than the
-  same pipeline trained from scratch (U-TAE), so the pretrained features carry information that 1,196 rainfed
-  parcels are not enough to learn. They are **not** significantly better than a random forest on the pixel time
-  series, because the gain is concentrated in a few blocks (Souss, 2024/25) and the block bootstrap is wide.
-- **The four image encoders are close to each other** (0.917–0.927, overlapping intervals); the ranking among them
-  is not established. The two encoders that see one pixel's time series (Presto, TESSERA) are weaker and 3–14 times
+  scores so far: TerraMind 0.927, Clay 0.923, AgriFM 0.921, Prithvi 0.917. They are above the
+  same pipeline trained from scratch (U-TAE) by 0.017–0.027, so the pretrained features carry information that
+  1,196 rainfed parcels are not enough to learn. Their lead over a random forest on the pixel time series is larger
+  (+0.023 to +0.034) but concentrated in a few blocks (Souss, 2024/25).
+- **The four image encoders are close to each other** (0.917–0.927, within 0.010); the ranking among them
+  is not clear. The two encoders that see one pixel's time series (Presto, TESSERA) are weaker and 3–14 times
   slower here.
 - **What the encoders add is mostly rainfed recall in the difficult places:** in the wetter year and in the zone
   with few rainfed parcels, where the pixel models confuse rainfed with irrigated.

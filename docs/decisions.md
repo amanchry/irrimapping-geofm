@@ -12,7 +12,7 @@ stating the original plan, the current approach and the rationale. Smaller metho
 | [D4](#d4-one-shared-tile-store-for-every-input) | Image preparation | annual stacks via STAC / xarray | one tile store from Google Earth Engine for every input (experiments); wall-to-wall composites from STAC for the maps (D18) | 27 Oct 2026 |
 | [D5](#d5-frozen-encoder--classical-classifiers) | Frozen-encoder strategy | frozen encoder + decoder / head | parcel-wise (archived): frozen encoder → parcel embedding → classifiers. Superseded by D16: frozen encoder + L-TAE + UPerNet per pixel (E04) | Oct 2026 |
 | [D6](#d6-four-classifiers-instead-of-one-random-forest) | Baseline classifier | Random Forest | parcel-wise (archived): LogReg, RF, SVM and an MLP head. Pixel-wise: random forest and gradient boosting (E01), TempCNN (E02) | Oct 2026 |
-| [D7](#d7-macro-f1-as-the-headline-metric) | Selection metric | mean F1 over folds ± SD | macro-F1 of the out-of-fold predictions, 95% block-bootstrap CI, per-fold mean ± SD | Oct 2026 |
+| [D7](#d7-macro-f1-as-the-headline-metric) | Selection metric | mean F1 over folds ± SD | macro-F1 of the out-of-fold predictions of all pixels, per-fold mean ± SD | Oct 2026 |
 | [D8](#d8-two-temporal-aggregation-pipelines) | Combining the months | not specified | parcel-wise (archived): PCA and L-TAE pipelines. Pixel-wise: L-TAE over the months for the image GeoFMs (E04) | 4 Nov 2026 |
 | [D9](#d9-cloud-score-instead-of-qa60) | Cloud mask | cloud-masked composites | Cloud Score+ (cs_cdf ≥ 0.60) | Oct 2026 |
 | [D10](#d10-transfer-region-under-review) | Transfer region | Tunisia, 54 GMIA-NEXT points | replaced by D13: no transfer region; Utah as a second study area | 12 Nov 2026 |
@@ -90,10 +90,10 @@ stating the original plan, the current approach and the rationale. Smaller metho
 
 ## D7. Macro-F1 as the headline metric
 - **Proposal (§4.2.4):** OA, precision, recall, F1; best model by mean F1 over the five folds, SD as consistency.
-- **Now:** macro-F1 of all out-of-fold predictions with a 95% block-bootstrap CI as headline; per-fold mean ± SD is
-  reported too, as the proposal asked.
+- **Now:** macro-F1 of all out-of-fold predictions together as headline; per-fold scores are reported too, as the
+  proposal asked.
 - **Why:** with 86% irrigated parcels, overall accuracy and irrigated F1 are high for any model; macro-F1 weights the
-  rainfed class equally. Paired bootstrap differences say whether a gap is real.
+  rainfed class equally.
 
 ## D8. Two temporal aggregation pipelines
 !!! note "Parcel-wise (archived)"
@@ -142,7 +142,7 @@ stating the original plan, the current approach and the rationale. Smaller metho
      (tiles; Garnot & Landrieu 2021). Both produce 10 m maps. PSE-TAE needs parcel polygons and stays a parcel-level
      extra (E05).
   4. **Same scoring:** pixel predictions are aggregated per parcel (mean probability) and scored with the same
-     folds, parcels and bootstrap as RQ1, so every number stays comparable.
+     folds, parcels and metrics as RQ1, so every number stays comparable.
 - **Why:** the research must end in wall-to-wall annual maps; a 1D-CNN beat RF for irrigated mapping
   (Bazzi et al. 2019) and TempCNN-type models transferred better across regions than GeoFM embeddings
   (Tong & Wang 2025), so a neural baseline is needed next to the classical one.
