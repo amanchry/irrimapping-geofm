@@ -39,7 +39,7 @@ that differences between models are attributable to the models rather than to th
 | D03 | `data_download/03_build_vrt.py` | one VRT mosaic per source and agricultural year |
 | T04 | `data_training_prep/04_cut_tiles.py` | the 128 px training tiles (`_img.tif`, 228 bands; `_dw.tif`, binary Dynamic World cropland) cut from the downloaded blocks |
 | T05 | `data_training_prep/05_tile_quicklooks.py` | quick-look figures of selected tiles |
-| 04 | `pixelwise_run/04_make_pixel_samples.py` | labelled pixels (irrigated, rainfed) of the surveyed parcels for the pixel-wise models (`04_pixel_samples/<season>/`) |
+| 06 | `data_training_prep/06_make_pixel_samples.py` | labelled pixels (irrigated, rainfed) of the surveyed parcels for the pixel-wise models (`04_pixel_samples/<season>/`) |
 | D04a–c | `data_download/04a_ref_esa_worldcover.py`, `04b_ref_lgrip30.py`, `04c_ref_dynamic_world_annual.py` | reference maps: ESA WorldCover 2021, LGRIP30, annual Dynamic World layer per calendar year: all 9 classes in one band (cropland = crops), one 10 m GeoTIFF per region via `geemap` (`outputs/<region>/data_download/reference/`) |
 
 The run order is D01 and D02a (with the cropland maps of each year; both independent of the labels), T01–T03, D02b, D02c, D03, T04–T05, then 04: D02b and D02c read the tile plan when they load the grid, so the blocks of the training tiles are

@@ -14,8 +14,8 @@ Per tile and month (12 months, month-major: all bands of m01, then m02, ...)
   S2_NCLEAR                                clear Sentinel-2 observations              from download/s2/
   VV_ASC VH_ASC S1_N_ASC                   Sentinel-1 ascending (dB x 100, scenes)    from download/s1/
   VV_DSC VH_DSC S1_N_DSC                   Sentinel-1 descending                      from download/s1/
-= 19 bands x 12 months = 228 bands, int16, NODATA -32768: the layout of the tiles downloaded before, so all
-pixelwise_run/ scripts and experiments read them unchanged. The Dynamic World cropland of the block
+= 19 bands x 12 months = 228 bands, int16, NODATA -32768: the layout of the tiles downloaded before, so
+06_make_pixel_samples.py and the experiments read them unchanged. The Dynamic World cropland of the block
 (data_download/dynamic_world/<season>/<bx>_<by>.tif) is cut as a separate file where downloaded.
 
 Tiles that already exist are kept (OVERWRITE = False): the earlier training tiles stay as they are.

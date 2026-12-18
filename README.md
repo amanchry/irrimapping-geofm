@@ -20,12 +20,12 @@ conda env create -f environment.yml && conda activate condaml
 python data_training_prep/01_prepare_labels_Morocco.py      # labels, folds, tile plan: data_training_prep/ 01-03
 python data_download/01_plan_blocks.py                 # 10.24 km blocks over the region; then 02a-02c (Earth Engine)
 python data_training_prep/04_cut_tiles.py                   # training tiles cut from the blocks
-python pixelwise_run/04_make_pixel_samples.py          # then pixelwise_run/ 04-05 and the experiments
+python data_training_prep/06_make_pixel_samples.py          # labelled pixels of the experiments
 python experiments/E01_s2_pixel_baseline/run.py        # experiments E01-E04
-python pixelwise_run/05_compare_experiments.py         # comparison of all finished runs
+python experiments/compare_experiments.py         # comparison of all finished runs
 mkdocs serve --livereload -a 127.0.0.1:8001           # preview the documentation
 ```
 
-Two pipelines, each with numbered scripts: `pixelwise_run/` (current) and `parcelwise_run/` (archive). Every
-script has its settings at the top and a description of what it does. Details:
+Data preparation is numbered in `data_download/` and `data_training_prep/`; each experiment is one self-contained
+script in `experiments/`. `parcelwise_run/` is the archived parcel-wise pipeline. Every script has its settings at the top and a description of what it does. Details:
 [getting started](https://amanchry.github.io/irrimapping-geofm/setup/).

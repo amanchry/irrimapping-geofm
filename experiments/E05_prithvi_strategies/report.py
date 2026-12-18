@@ -1,16 +1,14 @@
 """
-E05_prithvi_strategies/report.py  —  tables, paired tests and figures of E05 (frozen / LoRA / fine-tuned / scratch)
-==================================================================================================================
+E05_prithvi_strategies/report.py  —  tables and figures of E05 (frozen / LoRA / fine-tuned / scratch)
+=========================================================================================================
 
 Reads the finished runs results/<region>/<strategy>_p<percent>/ and writes
-  results/<region>/summary.csv   one row per run: scores with 95% block-bootstrap CI, trainable parameters, epochs,
-                                 time per epoch, GPU hours, labelled parcels used
-  results/<region>/paired.csv    paired differences at every training share: fine-tuned - frozen (effect of training
-                                 the encoder), fine-tuned - scratch (effect of the pretrained weights), frozen -
-                                 scratch, LoRA - frozen (effect of the adapters), fine-tuned - LoRA (full vs
-                                 parameter-efficient), LoRA - scratch; same pixels and block-bootstrap draws as
-                                 05_compare_experiments.py, Holm correction per metric over all comparisons of this
-                                 table (only the finished runs enter)
+  results/<region>/summary.csv      one row per run: scores (all out-of-fold pixels together), trainable
+                                    parameters, epochs, time per epoch, GPU hours, labelled parcels used
+  results/<region>/differences.csv  differences of the scores at every training share: fine-tuned - frozen (effect
+                                    of training the encoder), fine-tuned - scratch (effect of the pretrained
+                                    weights), frozen - scratch, LoRA - frozen (effect of the adapters), fine-tuned -
+                                    LoRA (full vs parameter-efficient), LoRA - scratch (only the finished runs enter)
   docs/experiments/figures/e05_curves.png          training loss, validation loss, validation macro-F1 per epoch
                                                    (100% of the labels; mean over rounds and seeds, band = range)
   docs/experiments/figures/e05_label_fraction.png  out-of-fold macro-F1 against the share of training parcels, with
@@ -21,9 +19,7 @@ Run (Mac, after the results are copied from the cluster)
 --------------------------------------------------------
     python experiments/E05_prithvi_strategies/report.py
 """
-import importlib.util
 import re
-import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -31,8 +27,6 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "pixelwise_run"))
-from pixel_common import block_confusions, bootstrap_draws, metrics_from_confusion, score  # noqa: E402
 
 # ================================ SETTINGS ================================
 REGION = "morocco"                                 # "morocco" (first) | "utah" (later)
@@ -50,10 +44,6 @@ EXP = Path(__file__).resolve().parent
 RES = EXP / "results" / REGION
 FIG = ROOT / "docs" / "experiments" / "figures"
 CLASSES = ["irrigated", "rainfed"]
-
-spec = importlib.util.spec_from_file_location("compare", ROOT / "pixelwise_run" / "05_compare_experiments.py")
-compare = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(compare)
 
 
 def run_name(strategy, fraction):
@@ -81,8 +71,6 @@ def summary(runs):
         for x in METRICS + ["f1_irrigated", "recall_rainfed", "precision_rainfed"]:
             if x in m.index:
                 row[x] = m.loc[x, "value"]
-                if x in METRICS:
-                    row[f"{x}_low"], row[f"{x}_high"] = m.loc[x, "ci_low"], m.loc[x, "ci_high"]
         row.update({"trainable_M": trainable_millions(d), "epochs_mean": per_run["epoch"].max().mean(),
                     "best_epoch_mean": best_epoch.mean(), "seconds_per_epoch": h["seconds"].median(),
                     "gpu_hours": h["seconds"].sum() / 3600})
@@ -94,33 +82,19 @@ def summary(runs):
     return pd.DataFrame(rows).sort_values(["fraction", "strategy"])
 
 
-def paired(runs):
-    oofs = {k: pd.read_parquet(d / "oof_predictions.parquet").sort_values(["season", "sample_idx"]).reset_index(drop=True)
-            for k, d in runs.items()}
-    first = next(iter(oofs.values()))
-    for k, o in oofs.items():
-        if not np.array_equal(o[["season", "sample_idx"]].to_numpy(), first[["season", "sample_idx"]].to_numpy()):
-            raise SystemExit(f"{run_name(*k)} was scored on other pixels than the other runs")
-    blocks = sorted(first["block_id"].unique(), key=str)
-    draws = bootstrap_draws(len(blocks))
-    boot = {k: compare.boot_metrics(o, blocks, draws) for k, o in oofs.items()}
-    point = {k: metrics_from_confusion(block_confusions(o, blocks).sum(0)) for k, o in oofs.items()}
+def differences(table):
+    """Score of strategy a minus score of strategy b at the same training share, for every pair in COMPARISONS
+    whose two runs are finished. Plain differences of the scores in summary.csv."""
+    score = table.set_index(["strategy", "fraction"])
     rows = []
     for f in FRACTIONS:
         for a, b in COMPARISONS:
-            if (a, f) not in oofs or (b, f) not in oofs:
+            if (a, f) not in score.index or (b, f) not in score.index:
                 continue
             for x in METRICS:
-                d = boot[(a, f)][x] - boot[(b, f)][x]
                 rows.append({"fraction": f, "comparison": f"{a} - {b}", "metric": x,
-                             "difference": point[(a, f)][x] - point[(b, f)][x],
-                             "ci_low": d.quantile(0.025), "ci_high": d.quantile(0.975),
-                             "p": min(1.0, 2 * min((d <= 0).mean(), (d >= 0).mean()))})
-    t = pd.DataFrame(rows)
-    if len(t):
-        t["p_holm"] = t.groupby("metric")["p"].transform(lambda p: compare.holm(p.to_numpy()))
-        t["counts"] = ((t["ci_low"] > 0) | (t["ci_high"] < 0)) & (t["p_holm"] < 0.05)
-    return t
+                             "difference": score.loc[(a, f), x] - score.loc[(b, f), x]})
+    return pd.DataFrame(rows)
 
 
 def fig_curves(runs):
@@ -160,8 +134,7 @@ def fig_fraction(table):
             if t.empty:
                 continue
             pct = t["fraction"] * 100
-            a.errorbar(pct, t[x], yerr=[t[x] - t[f"{x}_low"], t[f"{x}_high"] - t[x]], color=color, marker="o",
-                       capsize=3, label=label)
+            a.plot(pct, t[x], color=color, marker="o", label=label)
         for (name, r), ls in zip(refs.items(), ["--", ":"]):
             a.axhline(r[x], color="k", lw=0.8, ls=ls, label=f"{name} (100%)")
         a.set_xscale("log")
@@ -170,7 +143,7 @@ def fig_fraction(table):
         a.set_xlabel("share of the training parcels")
         a.set_title({"macro_f1": "macro-F1 (irrigated, rainfed)", "f1_rainfed": "rainfed F1"}[x], fontsize=10)
         a.grid(alpha=0.3)
-    ax[0].set_ylabel("out-of-fold score (95% block-bootstrap CI)")
+    ax[0].set_ylabel("out-of-fold score")
     ax[1].legend(fontsize=8)
     fig.tight_layout()
     fig.savefig(FIG / "e05_label_fraction.png", dpi=130)
@@ -210,9 +183,9 @@ if __name__ == "__main__":
     table.to_csv(RES / "summary.csv", index=False)
     print(table[["run"] + METRICS + ["trainable_M", "best_epoch_mean", "seconds_per_epoch", "gpu_hours"]]
           .round(3).to_string(index=False))
-    t = paired(runs)
+    t = differences(table)
     if len(t):
-        t.to_csv(RES / "paired.csv", index=False)
+        t.to_csv(RES / "differences.csv", index=False)
         print(t.round(3).to_string(index=False))
     fig_curves(runs)
     fig_fraction(table)

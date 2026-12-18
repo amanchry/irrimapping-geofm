@@ -6,8 +6,7 @@
     significant at every share, except frozen at 50%). Frozen vs LoRA vs full fine-tuning: no difference counts. [Results](#results)
 
 !!! info "Set-up"
-    Code: [`experiments/E05_prithvi_strategies/`](https://github.com/amanchry/irrimapping-geofm/tree/main/experiments/E05_prithvi_strategies)
-    and [`pixelwise_run/tile_common.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/pixelwise_run/tile_common.py),
+    Code: [`experiments/E05_prithvi_strategies/`](https://github.com/amanchry/irrimapping-geofm/tree/main/experiments/E05_prithvi_strategies) (self-contained `run.py`),
     ready and tested. Same labelled pixels as [E01](E01_s2_pixel_baseline.md)–[E04](E04_frozen_geofm.md): Morocco
     2023/24 and 2024/25 pooled, 473,675 pixels in 2,015 tiles (7,579 irrigated and 1,196 rainfed parcels), two
     classes. 16 GPU jobs: 4 strategies × 4 label shares.
@@ -99,7 +98,7 @@ The twelve steps, the same for every strategy except step 6:
 
 ## Model
 
-The same network in every run (`GeoFMSegmenter` in `tile_common.py`, as in E04):
+The same network in every run (`PrithviSegmenter` in `run.py`, as in E04):
 
 ```mermaid
 flowchart TD
@@ -255,7 +254,7 @@ flowchart LR
 | 3. Whether fine-tuning wins | paired block-bootstrap differences on the same pixels at each share: **fine-tuned − frozen** (effect of training the encoder), **fine-tuned − scratch** (effect of the pretrained weights), frozen − scratch, **LoRA − frozen** (effect of the adapters), **fine-tuned − LoRA** (full against parameter-efficient fine-tuning), LoRA − scratch. Holm correction per metric over the 24 comparisons (6 pairs × 4 shares); a difference counts when its 95% CI excludes 0 and p<sub>Holm</sub> < 0.05 (as in E01–E04). Score against share of parcels with E03 U-TAE and E01 random forest at 100% as reference lines |
 
 Headline metric: macro-F1 of irrigated and rainfed; rainfed F1, precision and recall also reported. E05 is compared
-within itself; `05_compare_experiments.py` compares E01–E04 only.
+within itself; `compare_experiments.py` compares E01–E04 only.
 
 ## How to run
 

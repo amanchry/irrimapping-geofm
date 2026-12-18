@@ -43,7 +43,7 @@ flowchart TD
     SPLIT -->|"2023/24 · 6,887 parcels<br/>imagery Sep 2023 – Aug 2024"| S03["<b>data_training_prep/03–04</b><br/>tile plan; tiles cut from the<br/>data_download/ blocks (S2 · S1)<br/>run per agricultural year:<br/>128 × 128 px tiles · 12 months × 19 bands<br/>label / parcel-ID / edge rasters"]
     SPLIT -->|"2024/25 · 1,894 parcels<br/>imagery Sep 2024 – Aug 2025"| S03
     STAC --> S03
-    S03 -->|"tiles/ · parcels.csv · tiles.parquet"| S04["<b>04_make_pixel_samples.py</b><br/>labelled parcel pixels: irrigated · rainfed<br/>12 months, fold, position"]
+    S03 -->|"tiles/ · parcels.csv · tiles.parquet"| S04["<b>06_make_pixel_samples.py</b><br/>labelled parcel pixels: irrigated · rainfed<br/>12 months, fold, position"]
     S04 --> PX["Pixel models<br/>(E01, E02)"]
     S03 --> VD["Full tiles<br/>(tile models E03–E05)"]
     S03 -.->|"archived"| S04A["parcelwise_run/04_make_views.py<br/>views A–C (parcel-wise)"]
@@ -54,7 +54,7 @@ flowchart TD
 | 1 | `01_prepare_labels_Morocco.py` | 8,781 labelled cropland parcels (7,585 irrigated, 1,196 rainfed) |
 | 2 | `02_make_spatial_folds.py` | a fold (0–4) per parcel, from 91 spatial blocks of 20 km |
 | 3 | `data_training_prep/03_plan_tiles.py`; `data_download/01_plan_blocks.py`, `02a_dynamic_world.py`, `02b_s2.py`, `02c_s1.py`; `data_training_prep/04_cut_tiles.py` | the tile store: label rasters, then monthly Sentinel-2 and Sentinel-1 images cut from the downloaded 10.24 km blocks, + QA |
-| 4 | `04_make_pixel_samples.py` | labelled pixels of the surveyed parcels (irrigated, rainfed) per agricultural year: 367,882 (2023/24) and 105,793 (2024/25) |
+| 6 | `06_make_pixel_samples.py` | labelled pixels of the surveyed parcels (irrigated, rainfed) per agricultural year: 367,882 (2023/24) and 105,793 (2024/25) |
 | 4 (archived) | `parcelwise_run/04_make_views.py` | parcel-wise model views A–C |
 
 Steps 1–2 complete within minutes. In step 3 the tile plan and the cut-out run locally; the block download is
@@ -348,7 +348,7 @@ flowchart TD
     X2 --> T2["804 tiles (2024/25)"]
     T1 --> S["One folder tiles/, one grid (same ix, iy),<br/>season in every tile name"]
     T2 --> S
-    S --> V["04_make_pixel_samples.py samples each parcel's pixels<br/>from the tiles of its own season"]
+    S --> V["06_make_pixel_samples.py samples each parcel's pixels<br/>from the tiles of its own season"]
 ```
 
 How each part of the pipeline handles the season:
@@ -361,7 +361,7 @@ How each part of the pipeline handles the season:
 | Label rasters | only parcels of the tile's own year are burnt in, so a 2024/25 parcel never appears as a label in a 2023/24 tile |
 | Imagery | one 12-month image per year, downloaded per block over that year's planned blocks (`data_download/`), from which the year's tiles are cut. The month bands are named identically (`m01` … `m12`), so both years have the same 228-band layout and models can mix them. |
 | QA, `tiles.parquet` | one row per (season, tile), with an `ag_season` column |
-| Pixel samples (`04_make_pixel_samples.py`) | one sample set per season (`04_pixel_samples/<season>/`); each parcel's pixels come from the tiles of its own season. (The archived `04_make_views.py` likewise cut every parcel from the tiles of its own season.) |
+| Pixel samples (`06_make_pixel_samples.py`) | one sample set per season (`04_pixel_samples/<season>/`); each parcel's pixels come from the tiles of its own season. (The archived `04_make_views.py` likewise cut every parcel from the tiles of its own season.) |
 | Folds (`02`) | blocks are defined by location only, so a place surveyed in both years falls in the **same** block and fold. No information leaks between years from training to test. |
 | Viewing (`tools/a4_build_vrt.py`) | one virtual raster per year, because the two years overlap in space |
 
@@ -541,7 +541,7 @@ with the most irrigated pixels and the tile with the most rainfed pixels (Sentin
 ## 7. Script 04 — pixel samples
 
 **Purpose:** turn the labelled parcels into labelled pixels for the pixel-wise models. The script
-`pixelwise_run/04_make_pixel_samples.py` runs locally and needs no Earth Engine. It reads the label rasters and
+`data_training_prep/06_make_pixel_samples.py` runs locally and needs no Earth Engine. It reads the label rasters and
 images of the tile store and writes one table per agricultural year with the 12-month series, label, parcel, fold
 and position of every sampled pixel. Only pixels of the surveyed parcels are taken (two classes, irrigated and
 rainfed); no cropland mask is used. Classes, sampling rules, output files and counts are documented on the page
@@ -744,7 +744,7 @@ python data_download/02c_s1.py                      # Sentinel-1 per cropland / 
 python data_download/03_build_vrt.py                # VRT mosaic per source and year
 python data_training_prep/04_cut_tiles.py                # training tiles cut from the blocks (local)
 python data_training_prep/05_tile_quicklooks.py          # visual check of selected tiles
-python pixelwise_run/04_make_pixel_samples.py       # local; SEASONS per region in the script
+python data_training_prep/06_make_pixel_samples.py       # local; SEASONS per region in the script
 # archived parcel-wise step: python parcelwise_run/04_make_views.py
 ```
 
@@ -768,7 +768,7 @@ The settings sit at the top of each script:
 | 02a (`data_download/`) | `REGION`, `SEASONS` (Morocco: 2023/24 and 2024/25), `MIN_CROP_MONTHS = 2`, `NUM_THREADS = 4`, `DOWNLOAD` |
 | 02b / 02c (`data_download/`) | `REGION`, `SEASONS`, `MAX_SCENE_CLOUD = 60` and `SCL_INVALID = [0, 1, 2, 3, 8, 9, 10]` (02b), `MAX_FAILED_FRAC = 0.02`, `WORKERS = 2`, `THREADS = 8`, `N_TEST_BLOCKS`, `ONLY_BLOCKS` |
 | 04 (`data_training_prep/04_cut_tiles.py`) | `REGION`, `OVERWRITE = False` |
-| 04 (`pixelwise_run/04_make_pixel_samples.py`) | `REGION`, `SEASONS` (Morocco: 2023/24 and 2024/25), `MAX_PX_PER_PARCEL = 100`, `SEED = 42` |
+| 06 (`data_training_prep/06_make_pixel_samples.py`) | `REGION`, `SEASONS` (Morocco: 2023/24 and 2024/25), `MAX_PX_PER_PARCEL = 100`, `SEED = 42` |
 | 04 (archived, `parcelwise_run/04_make_views.py`) | `REGION`, `SEASONS = None` (all years → `views/`; one year → `views_<year>/`), `CHIP_PATCH_SIZES = [8, 16]`, `CHIP_PX = 64`, `S1_ORBIT = "auto"`, `MAKE_FEATURES`, `MAKE_PIXELSETS` |
 
 Earth Engine access (Dynamic World only) uses a service-account key in `secrets/`, which is never committed; the

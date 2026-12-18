@@ -499,7 +499,7 @@ def draw_e02():
     panel_paired(fig.add_subplot(gs[2, 2]), 9, rng, "TempCNN", "E01 RF",
                  "For each bootstrap draw the two macro-F1 are computed on the same pixels and subtracted. TempCNN "
                  "counts as better only if the 95% interval of the difference excludes 0 and the Holm-corrected p < "
-                 "0.05 (Holm over all runs of E01–E04). Run by pixelwise_run/05_compare_experiments.py.",
+                 "0.05 (Holm over all runs of E01–E04). Run by experiments/compare_experiments.py.",
                  "paired difference on the same pixels and draws")
     return fig
 
@@ -568,7 +568,7 @@ def draw_e03():
 
 
 # ================================================================ E04, one figure per encoder
-# Settings of this study (pixelwise_run/encoders.py, tile_common.GeoFMSegmenter); shapes for one 128 x 128 px tile.
+# Settings of this study (experiments/E04_frozen_geofm/run.py, GeoFMSegmenter); shapes for one 128 x 128 px tile.
 E04_MODELS = {
     "prithvi": dict(
         name="Prithvi-EO-2.0-300M-TL", family="image", colour="#1f77b4",
@@ -657,7 +657,7 @@ def panel_e04_compare(ax, n, name):
     blank(ax, (-0.1, 7.2), (0, 3.9))
     note(ax, "Every run of E01–E04 is compared with two references; Holm corrects for the many comparisons. The "
              "answers to RQ1 are on the Comparison page.", y=-0.02)
-    step(ax, n, "Compare: two reference runs", "pixelwise_run/05_compare_experiments.py")
+    step(ax, n, "Compare: two reference runs", "experiments/compare_experiments.py")
 
 
 def draw_e04_model(key):

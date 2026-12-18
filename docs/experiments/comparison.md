@@ -30,7 +30,7 @@ labelled pixels of 8,775 surveyed parcels, two classes (irrigated, rainfed).
 | **Figures** | scores of all runs with CIs; confusion matrices of the random forest, U-TAE and the best foundation model |
 
 A difference counts when its 95% CI excludes 0 and the Holm-corrected p < 0.05 ([evaluation protocol](../phase2_models/evaluation.md)).
-Tables and tests: `pixelwise_run/05_compare_experiments.py` (`experiments/comparison/<region>/`); figures:
+Tables and tests: `experiments/compare_experiments.py` (`experiments/comparison/<region>/`); figures:
 `experiments/report_figures.py` (`docs/experiments/figures/`).
 
 ## Results

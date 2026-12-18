@@ -3,7 +3,7 @@
 This page describes the **Utah dataset**, the second, independent study area
 ([D13](../decisions.md#d13-utah-as-a-second-independent-study-area)). It is built with the same pipeline as the
 [Morocco training data](morocco.md): only the label script (`data_training_prep/01_prepare_labels_Utah.py`) is
-region-specific; the other scripts of `data_training_prep/`, `data_download/` and `pixelwise_run/` are the same files,
+region-specific; the other scripts of `data_training_prep/` and `data_download/` are the same files,
 run with `REGION = "utah"`. As in Morocco, the experiments classify the labelled
 10 m pixels of the crop fields as irrigated or rainfed
 ([D16](../decisions.md#d16-pixel-wise-classification-for-continuous-maps)); no cropland mask is used. The
@@ -45,7 +45,7 @@ experiments run in Morocco first; Utah follows later with the same plan.
 | 1 | `01_prepare_labels_Utah.py` | 12,015 labelled crop fields in 550 sampled cells: WRLU 2024 (5,000 irrigated, 1,013 rainfed) and WRLU 2021 (4,987 irrigated, 1,015 rainfed); plus all 245,648 labelled crop fields of both years before sampling |
 | 2 | `02_make_spatial_folds.py` (`REGION = "utah"`) | a fold (0–4) per field, from 183 spatial blocks of 20 km |
 | 3 | `data_training_prep/03_plan_tiles.py`, `data_download/01_plan_blocks.py` … `02c_s1.py`, `data_training_prep/04_cut_tiles.py` (`REGION = "utah"`) | tile plan: 5,436 tiles (2,720 for 2023/24, 2,716 for 2020/21); label rasters written; images cut from the downloaded blocks |
-| 4 | `04_make_pixel_samples.py` (`REGION = "utah"`) | labelled pixels of the crop fields (irrigated, rainfed) per year (`04_pixel_samples/<season>/`): 2023/24 to be rebuilt with the two-class script |
+| 6 | `06_make_pixel_samples.py` (`REGION = "utah"`) | labelled pixels of the crop fields (irrigated, rainfed) per year (`04_pixel_samples/<season>/`): 2023/24 to be rebuilt with the two-class script |
 
 All outputs are in `outputs/utah/data_training_prep/` (`01_labels/`, `02_folds/`, `03_tiles_128px/agyear/`,
 `04_pixel_samples/`), with the same
@@ -389,7 +389,7 @@ years. Per round of the 5-fold rotation:
 - Within B, the fields whose crop changed between the two years show where a new year matters most.
 - The test asks whether a model recognises irrigation in a **different year with other crops and weather**. It
   cannot test the detection of changes in irrigation (83 class changes in the whole of WRLU).
-- The experiments read their years from `SEASONS` in `pixelwise_run/pixel_common.py` (Utah: 2023/24 only); the
+- The experiments read their years from `SEASONS` at the top of each `run.py` (Utah: 2023/24 only); the
   2021 test needs the 2020/21 tile images and pixel samples first.
 
 ---
@@ -425,7 +425,7 @@ python data_download/02b_s2.py                      # cropland / training blocks
 python data_download/02c_s1.py
 python data_download/03_build_vrt.py
 python data_training_prep/04_cut_tiles.py                # training tiles cut from the blocks
-python pixelwise_run/04_make_pixel_samples.py       # SEASONS per region in the script -> 04_pixel_samples/<season>/
+python data_training_prep/06_make_pixel_samples.py       # SEASONS per region in the script -> 04_pixel_samples/<season>/
 ```
 
 Run everything in the `condaml` environment: another GDAL / GEOS version once gave one field more.

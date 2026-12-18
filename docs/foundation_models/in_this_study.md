@@ -13,7 +13,7 @@ Every model classifies **every 10 m pixel** ([D16](../decisions.md#d16-pixel-wis
 The encoders see whole **128 × 128 px tiles** (1.28 km) of **12 monthly Sentinel-2 composites** of the agricultural
 year, with the bands, band order, normalisation and weights of their own pretraining. **Every input uses Sentinel-2
 only** ([D14](../decisions.md#d14-sentinel-2-only-for-every-input)): every model sees the same optical data, and
-Sentinel-1 coverage of Utah changed between the years. All six encoders are loaded by `pixelwise_run/encoders.py`.
+Sentinel-1 coverage of Utah changed between the years. All six encoders are loaded by `experiments/E04_frozen_geofm/run.py`.
 
 ```mermaid
 flowchart LR
@@ -57,11 +57,11 @@ padded to 8 or 16 (TESSERA). Drawn by `tools/a8_geofm_tokens_figure.py`.*
 | **Output on a tile** | 1024 × 8 × 8 per month | 1024 × 16 × 16 per month | 768 × 8 × 8 per month | maps of 32², 16², 8², 4² | 128 per pixel | 128 per pixel |
 | **Into the head** | L-TAE → 4-scale pyramid → UPerNet | L-TAE → 4-scale pyramid → UPerNet | L-TAE → 4-scale pyramid → UPerNet | its 4 maps → UPerNet | pooled to 4 scales → UPerNet | pooled to 4 scales → UPerNet |
 
-Encoder weights counted on the loaded encoders of this study (`pixelwise_run/encoders.py`); TerraMind and AgriFM
+Encoder weights counted on the loaded encoders of this study (`experiments/E04_frozen_geofm/run.py`); TerraMind and AgriFM
 publish no count.
 
 
-Encoder weights counted on the loaded encoders of this study (`pixelwise_run/encoders.py`); TerraMind and AgriFM
+Encoder weights counted on the loaded encoders of this study (`experiments/E04_frozen_geofm/run.py`); TerraMind and AgriFM
 publish no count. Step-by-step figures of each encoder's set-up: [E04](../experiments/E04_frozen_geofm.md#how-e04-works-step-by-step).
 
 ## What this means for the comparison
@@ -97,7 +97,7 @@ Original design: [Prithvi-EO-2.0](prithvi.md).
 
 ![Prithvi-EO-2.0 in this study, step by step](figures/prithvi_pipeline_steps.png)
 
-*One 128 × 128 px tile through Prithvi-EO-2.0 and the trained head, with the shape of the data after every step (one tile; grey = frozen encoder, orange = trained head). Schematic: the maps are illustrations, the sizes are those of the model (`pixelwise_run/encoders.py`, `pixelwise_run/tile_common.py`). Drawn by `tools/a11_geofm_pipeline_figures.py`.*
+*One 128 × 128 px tile through Prithvi-EO-2.0 and the trained head, with the shape of the data after every step (one tile; grey = frozen encoder, orange = trained head). Schematic: the maps are illustrations, the sizes are those of the model (`experiments/E04_frozen_geofm/run.py`, `experiments/E04_frozen_geofm/run.py`). Drawn by `tools/a11_geofm_pipeline_figures.py`.*
 
 | Step | What happens | Output for one tile | Trained in E04 |
 | --- | --- | --- | --- |
@@ -150,7 +150,7 @@ Original design: [Clay v1.5](clay.md).
 
 ![Clay v1.5 in this study, step by step](figures/clay_pipeline_steps.png)
 
-*One 128 × 128 px tile through Clay v1.5 and the trained head, with the shape of the data after every step (one tile; grey = frozen encoder, orange = trained head). Schematic: the maps are illustrations, the sizes are those of the model (`pixelwise_run/encoders.py`, `pixelwise_run/tile_common.py`). Drawn by `tools/a11_geofm_pipeline_figures.py`.*
+*One 128 × 128 px tile through Clay v1.5 and the trained head, with the shape of the data after every step (one tile; grey = frozen encoder, orange = trained head). Schematic: the maps are illustrations, the sizes are those of the model (`experiments/E04_frozen_geofm/run.py`, `experiments/E04_frozen_geofm/run.py`). Drawn by `tools/a11_geofm_pipeline_figures.py`.*
 
 | Step | What happens | Output for one tile | Trained in E04 |
 | --- | --- | --- | --- |
@@ -181,7 +181,7 @@ Original design: [TerraMind-1.0-base](terramind.md).
 
 ![TerraMind in this study, step by step](figures/terramind_pipeline_steps.png)
 
-*One 128 × 128 px tile through TerraMind-1.0-base and the trained head, with the shape of the data after every step (one tile; grey = frozen encoder, orange = trained head). Schematic: the maps are illustrations, the sizes are those of the model (`pixelwise_run/encoders.py`, `pixelwise_run/tile_common.py`). Drawn by `tools/a11_geofm_pipeline_figures.py`.*
+*One 128 × 128 px tile through TerraMind-1.0-base and the trained head, with the shape of the data after every step (one tile; grey = frozen encoder, orange = trained head). Schematic: the maps are illustrations, the sizes are those of the model (`experiments/E04_frozen_geofm/run.py`, `experiments/E04_frozen_geofm/run.py`). Drawn by `tools/a11_geofm_pipeline_figures.py`.*
 
 | Step | What happens | Output for one tile | Trained in E04 |
 | --- | --- | --- | --- |
@@ -222,7 +222,7 @@ Original design: [AgriFM](agrifm.md).
 
 ![AgriFM in this study, step by step](figures/agrifm_pipeline_steps.png)
 
-*One 128 × 128 px tile through AgriFM and the trained head, with the shape of the data after every step (one tile; grey = frozen encoder, orange = trained head). Schematic: the maps are illustrations, the sizes are those of the model (`pixelwise_run/encoders.py`, `pixelwise_run/tile_common.py`). Drawn by `tools/a11_geofm_pipeline_figures.py`.*
+*One 128 × 128 px tile through AgriFM and the trained head, with the shape of the data after every step (one tile; grey = frozen encoder, orange = trained head). Schematic: the maps are illustrations, the sizes are those of the model (`experiments/E04_frozen_geofm/run.py`, `experiments/E04_frozen_geofm/run.py`). Drawn by `tools/a11_geofm_pipeline_figures.py`.*
 
 | Step | What happens | Output for one tile | Trained in E04 |
 | --- | --- | --- | --- |
@@ -254,7 +254,7 @@ Original design: [Presto](presto.md).
 
 ![Presto in this study, step by step](figures/presto_pipeline_steps.png)
 
-*One 128 × 128 px tile through Presto and the trained head, with the shape of the data after every step (one tile; grey = frozen encoder, orange = trained head). Schematic: the maps are illustrations, the sizes are those of the model (`pixelwise_run/encoders.py`, `pixelwise_run/tile_common.py`). Drawn by `tools/a11_geofm_pipeline_figures.py`.*
+*One 128 × 128 px tile through Presto and the trained head, with the shape of the data after every step (one tile; grey = frozen encoder, orange = trained head). Schematic: the maps are illustrations, the sizes are those of the model (`experiments/E04_frozen_geofm/run.py`, `experiments/E04_frozen_geofm/run.py`). Drawn by `tools/a11_geofm_pipeline_figures.py`.*
 
 | Step | What happens | Output for one tile | Trained in E04 |
 | --- | --- | --- | --- |
@@ -286,7 +286,7 @@ Original design: [TESSERA v2](tessera.md).
 
 ![TESSERA v2 in this study, step by step](figures/tessera_pipeline_steps.png)
 
-*One 128 × 128 px tile through TESSERA v2 and the trained head, with the shape of the data after every step (one tile; grey = frozen encoder, orange = trained head). Schematic: the maps are illustrations, the sizes are those of the model (`pixelwise_run/encoders.py`, `pixelwise_run/tile_common.py`). Drawn by `tools/a11_geofm_pipeline_figures.py`.*
+*One 128 × 128 px tile through TESSERA v2 and the trained head, with the shape of the data after every step (one tile; grey = frozen encoder, orange = trained head). Schematic: the maps are illustrations, the sizes are those of the model (`experiments/E04_frozen_geofm/run.py`, `experiments/E04_frozen_geofm/run.py`). Drawn by `tools/a11_geofm_pipeline_figures.py`.*
 
 | Step | What happens | Output for one tile | Trained in E04 |
 | --- | --- | --- | --- |
@@ -328,16 +328,16 @@ the baseline with radar features (`S1S2_VARIABLES = "all"` in script 03).
 ## Weights
 
 All weights are stored in `checkpoints/<model>/` (excluded from version control) and are downloaded automatically on
-the first use (`pixelwise_run/encoders.py`).
+the first use (`experiments/E04_frozen_geofm/run.py`).
 
 | Model | Folder | Downloaded by |
 | --- | --- | --- |
-| Clay v1.5 | `checkpoints/clay/` (`clay-v1.5.ckpt`, `metadata.yaml`) | `pixelwise_run/encoders.py` (archive: `parcelwise_run/06a_embed_clay.py`) |
-| Prithvi-EO-2.0-300M-TL | `checkpoints/prithvi/` (Hugging Face cache) | `pixelwise_run/encoders.py` (archive: `parcelwise_run/06b_embed_prithvi.py`) |
-| TerraMind-1.0-base | `checkpoints/terramind/` (Hugging Face cache) | `pixelwise_run/encoders.py` (archive: `parcelwise_run/06c_embed_terramind.py`) |
-| AgriFM | `checkpoints/agrifm/` (`AgriFM.pth`); code in `external/AgriFM` | `pixelwise_run/encoders.py` (archive: `parcelwise_run/06d_embed_agrifm.py`) |
-| Presto | `checkpoints/presto/` (`default_model.pt`, from the repository); code in `external/presto` | `pixelwise_run/encoders.py` |
-| TESSERA v2 Medium | `checkpoints/tessera/ckpt/` (`student_medium.pt`, Hugging Face); code in `external/tessera` | `pixelwise_run/encoders.py` |
+| Clay v1.5 | `checkpoints/clay/` (`clay-v1.5.ckpt`, `metadata.yaml`) | `experiments/E04_frozen_geofm/run.py` (archive: `parcelwise_run/06a_embed_clay.py`) |
+| Prithvi-EO-2.0-300M-TL | `checkpoints/prithvi/` (Hugging Face cache) | `experiments/E04_frozen_geofm/run.py` (archive: `parcelwise_run/06b_embed_prithvi.py`) |
+| TerraMind-1.0-base | `checkpoints/terramind/` (Hugging Face cache) | `experiments/E04_frozen_geofm/run.py` (archive: `parcelwise_run/06c_embed_terramind.py`) |
+| AgriFM | `checkpoints/agrifm/` (`AgriFM.pth`); code in `external/AgriFM` | `experiments/E04_frozen_geofm/run.py` (archive: `parcelwise_run/06d_embed_agrifm.py`) |
+| Presto | `checkpoints/presto/` (`default_model.pt`, from the repository); code in `external/presto` | `experiments/E04_frozen_geofm/run.py` |
+| TESSERA v2 Medium | `checkpoints/tessera/ckpt/` (`student_medium.pt`, Hugging Face); code in `external/tessera` | `experiments/E04_frozen_geofm/run.py` |
 
 Installation of the required packages is described in [Environment setup](../setup.md).
 

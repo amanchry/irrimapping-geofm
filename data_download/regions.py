@@ -2,7 +2,7 @@
 regions.py  —  the few settings that differ between study regions (shared by data_download/, data_training_prep/ and every pipeline)
 ===========================================================================================
 
-Each script of data_download/, data_training_prep/, pixelwise_run/ and the other folders has REGION = "morocco" or "utah" at the top. Everything that depends on the
+Each script of data_download/, data_training_prep/ and the other folders has REGION = "morocco" or "utah" at the top. Everything that depends on the
 region is read from here, so the same scripts build both datasets and the two can never get out of step
 (projection, agricultural year, boundaries for the maps). All outputs of a region go to
 outputs/<region>/data_training_prep/ (01_labels, 02_folds, 03_tiles_128px).

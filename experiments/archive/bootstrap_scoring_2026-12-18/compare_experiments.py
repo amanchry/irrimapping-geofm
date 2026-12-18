@@ -1,5 +1,5 @@
 """
-05_compare_experiments.py  —  one table of all finished pixel-wise runs, and paired tests against a reference run
+compare_experiments.py  —  one table of all finished pixel-wise runs, and paired tests against a reference run
 =============================================================================================================
 
 What it does
@@ -15,16 +15,12 @@ The tables go to experiments/comparison/<region>/ (copied to the documentation w
 
 Run (on the Mac, after the results are copied from the cluster)
 ---------------------------------------------------------------
-    python pixelwise_run/05_compare_experiments.py
+    python experiments/compare_experiments.py
 """
-import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pixel_common import block_confusions, bootstrap_draws, metrics_from_confusion, score  # noqa: E402
 
 # ================================ SETTINGS ================================
 ROOT = Path(__file__).resolve().parents[1] / "experiments"   # experiment folders E0*/results/
@@ -38,7 +34,67 @@ EXCLUDE = ["E02_temporal_nn/ltae"]                 # runs left out of the table 
 OUT_DIR = ROOT / "comparison"
 # ==========================================================================
 
+# fixed definitions (the same in every experiment)
+CLASSES = [1, 2]                                   # label codes: 1 irrigated, 2 rainfed
+CLASS_NAMES = {1: "irrigated", 2: "rainfed"}
+N_CLASSES = len(CLASSES)
+N_BOOT = 1000                                      # bootstrap draws for the confidence intervals
+BOOT_SEED = 2024                                   # same draws as in the run.py files -> paired comparisons
 
+
+# ---------------------------------------------------------------- scoring (as in every run.py; also used by E05's report.py)
+def _f1(tp, fp, fn):
+    d = 2 * tp + fp + fn
+    return np.where(d > 0, 2 * tp / np.maximum(d, 1e-12), 0.0)
+
+
+def metrics_from_confusion(cm_pix):
+    """cm_pix: N_CLASSES x N_CLASSES pixel confusion (rows true class, columns predicted class, order of CLASSES).
+    macro_f1 (headline) = mean F1 of the classes (irrigated, rainfed)."""
+    out = {}
+    tp = np.diag(cm_pix)
+    fp, fn = cm_pix.sum(0) - tp, cm_pix.sum(1) - tp
+    f1 = _f1(tp, fp, fn)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        prec = np.where(tp + fp > 0, tp / (tp + fp), 0.0)
+        rec = np.where(tp + fn > 0, tp / (tp + fn), 0.0)
+    out["macro_f1"] = float(f1.mean())
+    out["overall_accuracy"] = float(tp.sum() / max(cm_pix.sum(), 1))
+    for i, c in enumerate(CLASSES):
+        out[f"f1_{CLASS_NAMES[c]}"] = float(f1[i])
+        out[f"precision_{CLASS_NAMES[c]}"] = float(prec[i])
+        out[f"recall_{CLASS_NAMES[c]}"] = float(rec[i])
+    return out
+
+
+def block_confusions(oof, blocks):
+    """Per-block pixel confusion matrices [B, N_CLASSES, N_CLASSES], in the order of `blocks`."""
+    pos = {b: i for i, b in enumerate(blocks)}
+    cm_pix = np.zeros((len(blocks), N_CLASSES, N_CLASSES))
+    bi = oof["block_id"].map(pos).to_numpy()
+    np.add.at(cm_pix, (bi, oof["label"].to_numpy() - 1, oof["pred"].to_numpy() - 1), 1)
+    return cm_pix
+
+
+def bootstrap_draws(n_blocks, n_boot=N_BOOT, seed=BOOT_SEED):
+    """[n_boot, n_blocks] counts of each block in each draw (blocks sorted by name)."""
+    rng = np.random.default_rng(seed)
+    return np.stack([np.bincount(rng.integers(0, n_blocks, n_blocks), minlength=n_blocks) for _ in range(n_boot)])
+
+
+def score(oof, n_boot=N_BOOT):
+    """Point estimates and 95% block-bootstrap CI: DataFrame (metric, value, ci_low, ci_high)."""
+    blocks = sorted(oof["block_id"].unique(), key=str)
+    cm_pix = block_confusions(oof, blocks)
+    point = metrics_from_confusion(cm_pix.sum(0))
+    draws = bootstrap_draws(len(blocks), n_boot)
+    boot = pd.DataFrame([metrics_from_confusion(np.tensordot(w, cm_pix, 1)) for w in draws])
+    rows = [{"metric": k, "value": v, "ci_low": boot[k].quantile(0.025), "ci_high": boot[k].quantile(0.975)}
+            for k, v in point.items()]
+    return pd.DataFrame(rows), boot
+
+
+# ---------------------------------------------------------------- comparison
 def holm(p):
     """Holm-Bonferroni adjusted p-values."""
     p = np.asarray(p, dtype=float)

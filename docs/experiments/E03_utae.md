@@ -103,7 +103,7 @@ convolutional decoder brings the result back to 10 m.
 ## How to run
 
 Script: [`experiments/E03_utae/run.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/experiments/E03_utae/run.py)
-(model and training loop: [`pixelwise_run/tile_common.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/pixelwise_run/tile_common.py)).
+(self-contained: data loading, model, training and metrics in one file).
 
 ```bash
 sbatch --export=ALL,SCRIPT=experiments/E03_utae/run.py,EXPERIMENT_REGION=morocco jobs/step_gpu.sbatch

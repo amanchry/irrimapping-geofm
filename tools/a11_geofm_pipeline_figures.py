@@ -3,13 +3,13 @@ a11_geofm_pipeline_figures.py  —  how one 128 px tile goes through each founda
 ============================================================================================================
 
 One figure per foundation model, one row per step, with the shape of the data after every step, for the set-up of
-this study (pixelwise_run/encoders.py and tile_common.GeoFMSegmenter):
+this study (experiments/E04_frozen_geofm/run.py, GeoFMSegmenter):
 
   image ViTs (Prithvi-EO-2.0, Clay v1.5, TerraMind)   input -> encoder (frozen) -> L-TAE -> pyramid -> UPerNet -> upsampling
   AgriFM (video Swin)                                 input -> 3-D patches -> Swin stages (its own 4 maps) -> UPerNet -> upsampling
   pixel models (Presto, TESSERA)                      input -> per-pixel encoder -> pooled pyramid -> UPerNet at 10 m
 
-Sizes and weight counts were checked by running the modules of tile_common.py (L-TAE, ViTPyramid, PixelPyramid,
+Sizes and weight counts were checked by running the modules of that script (L-TAE, ViTPyramid, PixelPyramid,
 UPerHead) and AgriFM's encoder on a zero tile. Schematic: the maps are made-up illustrations (no data is read).
 
 Output: docs/foundation_models/figures/<model>_pipeline_steps.png
@@ -40,7 +40,7 @@ C_LOCK, C_TRAIN = "#95a5a6", "#e67e22"            # frozen, trained (as in the E
 C_IRR, C_RAIN = "#1f77b4", "#d62728"
 GREY = "0.35"
 
-# Per model: what the code does (pixelwise_run/encoders.py, tile_common.py); sizes checked on a zero tile.
+# Per model: what the code does (experiments/E04_frozen_geofm/run.py); sizes checked on a zero tile.
 VIT_PYRAMID = "x 4 and x 2: transposed convolutions;\nx 1: 1 x 1 convolution; x 1/2: max-pool"
 SPEC = {
     "prithvi": dict(
@@ -513,7 +513,7 @@ def step_pixel_encoder(ax, nx, M, num):
     else:
         cloudy = {2, 3}
         clear = [k for k in range(12) if k not in cloudy]
-        n_c, size = len(clear), 16                                  # _pad_pattern of pixelwise_run/encoders.py
+        n_c, size = len(clear), 16                                  # _pad_pattern of experiments/E04_frozen_geofm/run.py
         fill = [g[len(g) // 2] for g in np.array_split(np.arange(n_c), size - n_c)]
         slots = clear + [clear[i] for i in fill]
         for i, k in enumerate(slots):
@@ -591,7 +591,7 @@ def draw(key):
     fig.suptitle(f"{M['title']} in this study: one 128 x 128 px tile (1.28 km), 12 months, step by step",
                  fontsize=17, weight="bold", y=0.995)
     fig.text(0.5, 1 - 0.13 / len(steps), "Shapes are [channels or months, height, width] for one tile; grey = frozen "
-             "encoder, orange = trained head; the maps are made-up illustrations (pixelwise_run/tile_common.py, "
+             "encoder, orange = trained head; the maps are made-up illustrations (experiments/E04_frozen_geofm/run.py, "
              "GeoFMSegmenter)", ha="center", fontsize=10.5, color="0.3")
     for i, f in enumerate(steps):
         f(fig.add_subplot(gs[i, 0]), fig.add_subplot(gs[i, 1]), M, i)

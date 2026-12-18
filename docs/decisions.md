@@ -238,7 +238,7 @@ stating the original plan, the current approach and the rationale. Smaller metho
 - **Problem:** the final product is an annual, continuous (wall-to-wall) map. A parcel-wise model needs a parcel
   outline for every field it classifies, and outlines exist only for the surveyed parcels.
 - **Now:** every 10 m pixel is classified on its own. Training and test samples are the labelled pixels of the
-  surveyed parcels (`pixelwise_run/04_make_pixel_samples.py`); a pixel takes its parcel's label and fold, so no
+  surveyed parcels (`data_training_prep/06_make_pixel_samples.py`); a pixel takes its parcel's label and fold, so no
   parcel is split between training and test. The pixel-wise results are not compared with the archived
   parcel-wise E01–E05.
 - **Kept:** labels, spatial folds (20 km blocks, 5 folds, PASTIS rotation), the tile store and its compositing,
@@ -300,7 +300,7 @@ stating the original plan, the current approach and the rationale. Smaller metho
   (`data_download/02a_dynamic_world.py`; the union of products of D17 is archived), whose omission of surveyed
   irrigated and rainfed parcels and commission are checked, and the maps are assessed with an independent sample.
 - **Consequences:** all pixel-wise experiments (E01–E05) are run again in two classes, **Morocco first**, then Utah;
-  the earlier 3-class results were removed. Pixel samples: `pixelwise_run/04_make_pixel_samples.py`
+  the earlier 3-class results were removed. Pixel samples: `data_training_prep/06_make_pixel_samples.py`
   (`04_pixel_samples/`).
 - **Where:** [Experiment plan](experiments/plan.md), [Pixel samples](phase1_data/pixel_samples.md),
   [Cropland extent](phase1_data/cropland_extent.md).

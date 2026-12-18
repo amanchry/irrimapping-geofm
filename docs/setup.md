@@ -64,8 +64,8 @@ Run every script from the project folder. Each script has its **settings at the 
 
 The scripts are grouped in folders and numbered in run order within each folder. `data_training_prep/` builds the
 labels, the spatial folds and the training tiles; `data_download/` downloads all imagery and the annual Dynamic World cropland on
-the 10.24 km block grid ([D20](decisions.md#d20-download-once-on-1024-km-blocks-from-earth-engine-training-tiles-cut-from-them)); `pixelwise_run/` makes the pixel samples and compares the
-experiments (current pipeline); `parcelwise_run/` is the archived parcel-wise pipeline, which uses the labels, folds
+the 10.24 km block grid ([D20](decisions.md#d20-download-once-on-1024-km-blocks-from-earth-engine-training-tiles-cut-from-them)); `experiments/` holds one self-contained script per
+experiment and the comparison of the finished runs; `parcelwise_run/` is the archived parcel-wise pipeline, which uses the labels, folds
 and tiles of `data_training_prep/`. The block grid (01) and the Dynamic World cropland (02a) need no labels; the Sentinel downloads (02b, 02c) read
 the tile plan, so blocks with training tiles are always downloaded, and the training tiles are cut from the
 downloaded blocks, so the two folders run interleaved:
@@ -87,10 +87,10 @@ python data_download/03_build_vrt.py                   # one VRT mosaic per sour
 python data_training_prep/04_cut_tiles.py                   # 128 px training tiles cut from the blocks
 python data_training_prep/05_tile_quicklooks.py             # visual check of selected tiles
 
-# 4. Pixel-wise experiments (pixelwise_run/, experiments/)
-python pixelwise_run/04_make_pixel_samples.py          # labelled pixels, irrigated / rainfed (04_pixel_samples/<season>/)
+# 4. Pixel samples and experiments
+python data_training_prep/06_make_pixel_samples.py          # labelled pixels, irrigated / rainfed (04_pixel_samples/<season>/)
 python experiments/E01_s2_pixel_baseline/run.py        # experiments, one at a time: E01, E02, E03, E04, E05
-python pixelwise_run/05_compare_experiments.py         # comparison table and paired tests
+python experiments/compare_experiments.py         # comparison table and paired tests
 
 # Reference maps (data_download/; documentation and map comparison only)
 python data_download/04a_ref_esa_worldcover.py         # ESA WorldCover 2021
@@ -127,9 +127,9 @@ irrigated_area_mapping_code/
 │   ├── archive/                 archived parcel-wise classification and union cropland mask
 │   └── assets/                  style sheet and scripts of the website
 ├── data_download/           all downloads on the 10.24 km block grid (01–04c), regions.py, download_common.py; archive/
-├── data_training_prep/           labels, spatial folds, tile plan, training tiles cut from the blocks (01–05)
-├── pixelwise_run/           pixel samples (04), comparison (05) + shared code (six encoders, models, metrics)
-├── experiments/             E01–E05: one folder per experiment with run.py + results/; comparison/
+├── data_training_prep/           labels, spatial folds, tile plan, training tiles cut from the blocks, pixel samples (01–06)
+├── experiments/             E01–E05: one folder per experiment with a self-contained run.py + results/;
+│                            compare_experiments.py, comparison/
 │   └── parcel_wise_classification/   archived parcel-wise experiments (configs, run_experiment.py, results)
 ├── parcelwise_run/          archived parcel-wise pipeline, steps 01–09 (labels to comparison)
 ├── jobs/                    Slurm job scripts for the cluster (step_cpu, step_gpu, …) and logs/

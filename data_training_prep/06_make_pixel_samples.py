@@ -1,5 +1,5 @@
 """
-04_make_pixel_samples.py  —  labelled PIXELS of the surveyed parcels for pixel-wise classification
+06_make_pixel_samples.py  —  labelled PIXELS of the surveyed parcels for pixel-wise classification
 =====================================================================================================
 
 What it does
@@ -41,7 +41,7 @@ samples_info.json   settings, band order, class codes, CRS
 
 Run (from the project folder; needs the tiles of 03 for every season)
 ---------------------------------------------------------------------
-    python pixelwise_run/04_make_pixel_samples.py
+    python data_training_prep/06_make_pixel_samples.py
 """
 import json
 

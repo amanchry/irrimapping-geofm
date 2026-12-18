@@ -19,7 +19,7 @@ settings at the top of each script.
 Steps 07–09 run per region and are normally started by `../experiments/parcel_wise_classification/run_experiment.py`
 (or `submit_slurm.py` on the cluster). Helper modules: `experiment_utils.py` (region paths, environment overrides,
 label-efficiency block draws), `regions.py`, `cropland_mask.py`. Steps 01–03 are copies of the scripts in
-`../pixelwise_run/`. The 01 copies already contain the cropland-mask check (step 0 of the pixel-wise pipeline),
+`../data_training_prep/`. The 01 copies already contain the cropland-mask check (step 0 of the pixel-wise pipeline),
 which was added after the parcel-wise runs.
 
 **Documentation:** [Archive](https://amanchry.github.io/irrimapping-geofm/archive/)

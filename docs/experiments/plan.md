@@ -11,7 +11,7 @@ reports.
 
 | Item | Choice |
 | --- | --- |
-| **Samples** | the labelled pixels of `04_make_pixel_samples.py` ([Pixel samples](../phase1_data/pixel_samples.md)): inner pixels of the surveyed parcels, at most 100 per parcel. Morocco: 473,675 pixels of 8,775 parcels (7,579 irrigated, 1,196 rainfed) in 2,015 tiles |
+| **Samples** | the labelled pixels of `06_make_pixel_samples.py` ([Pixel samples](../phase1_data/pixel_samples.md)): inner pixels of the surveyed parcels, at most 100 per parcel. Morocco: 473,675 pixels of 8,775 parcels (7,579 irrigated, 1,196 rainfed) in 2,015 tiles |
 | **Classes** | 1 irrigated · 2 rainfed (no cropland mask, no not-cropland class; [D19](../decisions.md#d19-two-class-experiments-cropland-extent-in-the-mapping-phase)) |
 | **Regions and years** | **Morocco first**: 2023/24 and 2024/25 pooled, each pixel with its own year (as in [D2](../decisions.md#d2-two-agricultural-years-per-parcel-season)). Utah afterwards: train and test on 2023/24 (WRLU 2024); 2020/21 only for the temporal test (RQ3) |
 | **Input imagery** | Sentinel-2 only ([D14](../decisions.md#d14-sentinel-2-only-for-every-input)): 12 monthly composites of the agricultural year × 12 bands, from the same tile store for every model |
@@ -67,7 +67,7 @@ spatio-temporal network of the same input.
 AgriFM's settings, 8 px for Clay), one month at a time or all months as the model allows; the patch features are
 combined over time with L-TAE and brought back to 10 m by a UPerNet decoder, trained with a masked loss on the
 labelled pixels of each tile (irrigated and rainfed; all other pixels ignored). Only the
-decoder and temporal head are trained. Same normalisations and band choices as in the archived embedding scripts (loaders in `pixelwise_run/encoders.py`)
+decoder and temporal head are trained. Same normalisations and band choices as in the archived embedding scripts (loaders in `experiments/E04_frozen_geofm/run.py`)
 (D12, D15). The two pixel time-series models, Presto (Tseng et al. 2023) and TESSERA v2 (Feng et al. 2025, 2026),
 encode the 12-month series of every pixel of the tile into a 128-d vector; the 10 m feature map goes to the same
 UPerNet head ([Foundation models](../foundation_models/index.md)).
@@ -113,7 +113,7 @@ arguments) and a page in this section; the shared code is listed on the [overvie
 every run is a Slurm job (`jobs/step_cpu.sbatch` or `jobs/step_gpu.sbatch` with `SCRIPT=<run.py>`); region, encoder
 and quick-test mode are passed as `EXPERIMENT_REGION`, `EXPERIMENT_ENCODER` and `EXPERIMENT_QUICK_TEST`. A run
 writes `results/<region>/<run>/` (out-of-fold predictions per pixel, metrics with CI, per-group metrics, confusion
-matrix, settings); only `results/` is copied to the Mac, where `pixelwise_run/05_compare_experiments.py` builds the
+matrix, settings); only `results/` is copied to the Mac, where `experiments/compare_experiments.py` builds the
 comparison table and the paired tests, and the experiment page is filled in.
 
 ## References

@@ -1,5 +1,5 @@
 """
-03_plan_tiles.py  —  tile plan, label rasters and tile index (step 1 of the tile store; no download)
+03_plan_tiles.py  —  tile plan, label rasters and tile index 
 ===================================================================================================
 
 What it does

@@ -97,7 +97,7 @@ flowchart TD
     D --> E[Class per 10 m pixel]
 ```
 
-The six encoders are loaded by [`pixelwise_run/encoders.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/pixelwise_run/encoders.py)
+The six encoders are loaded by [`experiments/E04_frozen_geofm/run.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/experiments/E04_frozen_geofm/run.py)
 with the bands, band order, normalisation and weights of their own pretraining; AgriFM is normalised with the
 region's band statistics ([D15](../decisions.md#d15-agrifm-normalised-with-the-statistics-of-the-regions-chips)).
 What each encoder receives here (bands, tokens, months per pass, output on a tile) is on
@@ -180,7 +180,7 @@ and the scoring.
 ## How to run
 
 Script: [`experiments/E04_frozen_geofm/run.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/experiments/E04_frozen_geofm/run.py)
-(models and training: [`pixelwise_run/tile_common.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/pixelwise_run/tile_common.py)).
+(self-contained: data loading, model, training and metrics in one file).
 One GPU job per encoder and region; needs the tile store `outputs/<region>/data_training_prep/03_tiles_128px/agyear/tiles/`
 (on the cluster) and the model weights in `checkpoints/`.
 

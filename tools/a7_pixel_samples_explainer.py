@@ -1,5 +1,5 @@
 """
-a7_pixel_samples_explainer.py  —  six-panel figure of what 04_make_pixel_samples.py does, on one tile
+a7_pixel_samples_explainer.py  —  six-panel figure of what 06_make_pixel_samples.py does, on one tile
 =======================================================================================================
 
 Two-class samples (irrigated, rainfed) of the surveyed parcels; no cropland mask is used.
@@ -156,7 +156,7 @@ ax.text(0, 1, "6 · Output: ONE ROW PER PIXEL (not per parcel)\n\n"
         "• fold of a pixel = fold of its parcel → no parcel is split\n"
         "  between training and test",
         family="monospace", fontsize=8.6, va="top")
-fig.suptitle(f"04_make_pixel_samples.py: from labelled parcels to labelled pixels · example tile {TID} (Morocco 2023/24)",
+fig.suptitle(f"06_make_pixel_samples.py: from labelled parcels to labelled pixels · example tile {TID} (Morocco 2023/24)",
              fontsize=13, y=0.995)
 out = R / "docs/phase1_data/figures/pixel_samples_explainer.png"
 fig.savefig(out, dpi=130, bbox_inches="tight")

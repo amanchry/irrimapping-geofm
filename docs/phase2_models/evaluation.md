@@ -119,7 +119,7 @@ difference between two models is measured on identical resamples (**paired**; Fo
 Every experiment has one page (`docs/experiments/E0<N>_<name>.md`) with the question, what changes from the previous
 experiment, the set-up, how to run it, and, once run, the results with confidence intervals, figures, the paired
 tests and an interpretation. The comparison table and paired tests of E01–E04 come from
-`pixelwise_run/05_compare_experiments.py`; E05 has its own `report.py`. Finished results are summarised on the
+`experiments/compare_experiments.py`; E05 has its own `report.py`. Finished results are summarised on the
 [Results](../results.md) page.
 
 ## References

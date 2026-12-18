@@ -12,18 +12,18 @@ change log).
 | Step | Where | Status |
 | --- | --- | --- |
 | Cropland extent (mapping phase only) | `data_download/02a_dynamic_world.py` | Annual Dynamic World cropland (binary 10 m, one GeoTIFF per block and agricultural year, VRT mosaic; block-wise since 25 Nov 2026), the only cropland layer; the union of 4 products is archived (24 Nov 2026); not used by the experiments ([Cropland extent](phase1_data/cropland_extent.md), [D19](decisions.md#d19-two-class-experiments-cropland-extent-in-the-mapping-phase)) |
-| Pixel samples (2 classes) | `pixelwise_run/04_make_pixel_samples.py` | Morocco 2023/24 and 2024/25 done (473,675 pixels of 8,775 parcels, `04_pixel_samples/`); Utah to be rebuilt on the cluster ([page](phase1_data/pixel_samples.md)) |
+| Pixel samples (2 classes) | `data_training_prep/06_make_pixel_samples.py` | Morocco 2023/24 and 2024/25 done (473,675 pixels of 8,775 parcels, `04_pixel_samples/`); Utah to be rebuilt on the cluster ([page](phase1_data/pixel_samples.md)) |
 | Experiments E01–E04 (pixel-wise, 2 classes) | `experiments/` | Morocco done: RF 0.894, TempCNN 0.912, U-TAE 0.900, frozen GeoFMs 0.903–0.927 (TerraMind best; image encoders significantly above U-TAE, none above RF) ([comparison](experiments/comparison.md)) |
 | E05 · Prithvi frozen / LoRA / fully fine-tuned / from scratch (RQ2) | `experiments/E05_prithvi_strategies/` | Morocco done (16 runs): frozen, LoRA, fine-tuned tie at 0.90–0.92 at every share; from scratch 0.80–0.83 ([E05](experiments/E05_prithvi_strategies.md)) |
 | Block download (Sentinel-1/2) | `data_download/02b_s2.py`, `02c_s1.py` | Open STAC catalogues since 24 Nov 2026 ([D21](decisions.md#d21-sentinel-2-and-sentinel-1-from-open-stac-catalogues-earth-engine-only-for-dynamic-world)); all data to be downloaded again for both regions; the earlier `s2_download/` route is retired |
-| Labels, spatial folds | `pixelwise_run/01`, `02` | Done: Morocco 8,781 parcels (7,585 irrigated, 1,196 rainfed); Utah 2024 6,013 fields (5,000 / 1,013) and 2021 for the temporal test; 5 folds of 20 km blocks |
-| Tile store, model views | `pixelwise_run/03`, `04` | Done: Morocco `views/`; Utah `views_2023-24/` (cluster) |
+| Labels, spatial folds | `data_training_prep/01`, `02` | Done: Morocco 8,781 parcels (7,585 irrigated, 1,196 rainfed); Utah 2024 6,013 fields (5,000 / 1,013) and 2021 for the temporal test; 5 folds of 20 km blocks |
+| Tile store, model views | `data_training_prep/03`, `04` | Done: Morocco `views/`; Utah `views_2023-24/` (cluster) |
 | Embeddings (Sentinel-2 only) | `parcelwise_run/06a–06d` | Done for both regions and all four models ([D14](decisions.md#d14-sentinel-2-only-for-every-input), [D15](decisions.md#d15-agrifm-normalised-with-the-statistics-of-the-regions-chips)) |
 | E01–E05 · parcel-wise RQ1 experiments | `experiments/parcel_wise_classification/` | Done and archived ([Archive](archive/index.md)): Morocco a tie at about 0.91 macro-F1; Utah Clay + SVM 0.791 vs S2 + RF 0.764 |
 | Documentation | `docs/` (all pages), `mkdocs.yml` | Website https://amanchry.github.io/irrimapping-geofm/ ; rules in `CLAUDE.md` |
 
 Next steps
-1. Utah: `04_make_pixel_samples.py` on the cluster, then E01–E05 as in Morocco.
+1. Utah: `06_make_pixel_samples.py` on the cluster, then E01–E05 as in Morocco.
 2. Downloads for both regions on the cluster: Dynamic World cropland (`02a`), labels and tile plan (`data_training_prep/01–03`), Sentinel-2 and Sentinel-1 from STAC (`02b`, `02c`), then the training tiles (`04_cut_tiles.py`).
 
 ---
@@ -87,6 +87,34 @@ Next steps
 ---
 
 ## Change log (newest first)
+
+### 2026-12-18 (plain scores; bootstrap set aside)
+
+- Every `run.py` (E01–E05, and the per-encoder E04 scripts `run_<encoder>.py`) now writes `metrics.csv` with one
+  value per metric (macro-F1, overall accuracy, F1 / precision / recall per class), computed from all out-of-fold
+  pixels together; the block-bootstrap confidence intervals (`ci_low`, `ci_high`, `N_BOOT`, `BOOT_SEED`) are removed.
+  Training, predictions and the point scores are unchanged (checked: re-scoring the Morocco predictions of E01, E02,
+  E03 and all 16 E05 runs gives the same values).
+- `compare_experiments.py` writes one table per region (`comparison.csv`) with the plain difference of every run to
+  E01 random forest and E03 U-TAE; no paired tests or Holm correction. `E05_prithvi_strategies/report.py` writes
+  `differences.csv` instead of `paired.csv`; `report_figures.py` draws the scores without error bars.
+- The scripts with the bootstrap and paired tests are kept in `experiments/archive/bootstrap_scoring_2026-12-18/`,
+  to be used again when the statistical comparison is planned. Pages that still quote confidence intervals or
+  significance refer to the earlier scoring.
+
+### 2026-12-17 (self-contained experiment scripts; `pixelwise_run/` removed)
+
+- Every experiment E01–E05 is now one commented `run.py` without project imports, so it can be read from top to
+  bottom. The shared modules (`pixel_common.py`, `nn_common.py`, `tile_common.py`, `encoders.py`) are retired; the common
+  parts are written out in each file, so a change to one of them must be made in every `run.py`.
+- `pixelwise_run/04_make_pixel_samples.py` moved to `data_training_prep/06_make_pixel_samples.py` (output folder
+  unchanged: `04_pixel_samples/`); `pixelwise_run/05_compare_experiments.py` moved to
+  `experiments/compare_experiments.py`, which now holds its scoring functions.
+- Deferred `experiments/E05_lora/` retired: LoRA for Prithvi is a strategy of E05. The pixel L-TAE option of E02
+  (on hold) was dropped.
+- Checked: old and new code give identical predictions and metrics in quick tests (E01, E02 on 20,000 pixels; E03 in
+  all 5 folds, E04 with all six encoders and E05 with all four strategies in one fold, on synthetic image tiles). The
+  comparison tables and the E05 report are unchanged.
 
 ### 2026-11-25 (step-by-step figures of the foundation models)
 

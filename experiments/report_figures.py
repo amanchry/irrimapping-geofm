@@ -3,7 +3,7 @@ report_figures.py  —  figures for the experiment pages (docs/experiments/figur
 ==================================================================================
 
 Reads the finished runs in experiments/E0*/results/<region>/<run>/ and writes, for every <tag> in FIGURES:
-  scores_<tag>.png        macro-F1 (irrigated, rainfed) and rainfed F1 with 95% block-bootstrap CI, per region and run
+  scores_<tag>.png        macro-F1 (irrigated, rainfed) and rainfed F1 (all out-of-fold pixels), per region and run
   confusion_<tag>.png     row-normalised confusion matrices of the runs in "confusion"
   groups_<tag>.png        rainfed recall and F1 per season and per zone with rainfed parcels, runs in "groups"
 A figure is drawn only when all its runs are finished (metrics.csv present); the others are skipped.
@@ -88,19 +88,16 @@ def scores(tag, RUNS):
     for a, (region, name) in zip(ax, REGIONS.items()):
         for j, metric in enumerate(METRICS):
             for i, (label, run) in enumerate(RUNS.items()):
-                m = pd.read_csv(res(run, region) / "metrics.csv").set_index("metric").loc[metric]
+                v = pd.read_csv(res(run, region) / "metrics.csv").set_index("metric").loc[metric, "value"]
                 x = j * (len(RUNS) + 1) + i
-                a.bar(x, m["value"], color=colors[i], label=label if j == 0 else None)
-                a.errorbar(x, m["value"], yerr=[[m["value"] - m["ci_low"]], [m["ci_high"] - m["value"]]],
-                           color="k", capsize=3, lw=1)
-                a.text(x, m["ci_low"] - 0.012, f"{m['value']:.3f}", ha="center", va="top", fontsize=7, rotation=90,
-                       color="white")
+                a.bar(x, v, color=colors[i], label=label if j == 0 else None)
+                a.text(x, v - 0.012, f"{v:.3f}", ha="center", va="top", fontsize=7, rotation=90, color="white")
         a.set_xticks([(len(RUNS) - 1) / 2, len(RUNS) + 1 + (len(RUNS) - 1) / 2])
         a.set_xticklabels(list(METRICS.values()))
         a.set_ylim(0.3, 1.0)
         a.set_title(name)
         a.grid(axis="y", alpha=0.3)
-    ax[0].set_ylabel("out-of-fold score (95% block-bootstrap CI)")
+    ax[0].set_ylabel("out-of-fold score")
     fig.legend(*ax[0].get_legend_handles_labels(), loc="lower center", ncol=min(len(RUNS), 5), fontsize=8, frameon=False)
     fig.tight_layout(rect=(0, 0.06 if len(RUNS) <= 5 else 0.11, 1, 1))
     fig.savefig(OUT / f"scores_{tag}.png", dpi=130)

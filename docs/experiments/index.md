@@ -26,11 +26,16 @@ Common set-up, metrics and run order: [experiment plan](plan.md). Data: [pixel s
 
 | File | Content |
 | --- | --- |
-| [`pixelwise_run/pixel_common.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/pixelwise_run/pixel_common.py) | pixel samples, Sentinel-2 features, PASTIS rotation, metrics, block bootstrap, outputs (all experiments) |
-| [`pixelwise_run/nn_common.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/pixelwise_run/nn_common.py) | L-TAE, TempCNN, pixel training loop (E02) |
-| [`pixelwise_run/tile_common.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/pixelwise_run/tile_common.py) | tile data, foundation-model segmenter (frozen, LoRA, fine-tuned or from scratch), UPerNet head, U-TAE, label subsets, tile training loop (E03–E05) |
-| [`pixelwise_run/encoders.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/pixelwise_run/encoders.py) | the six foundation models: Prithvi, Clay, TerraMind, AgriFM, Presto, TESSERA (E04) |
-| [`pixelwise_run/05_compare_experiments.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/pixelwise_run/05_compare_experiments.py) | one table of all finished runs of E01–E04 and paired tests (block bootstrap, Holm) against the reference runs (E01 random forest, E03 U-TAE); E05 has its own tests (`experiments/E05_prithvi_strategies/report.py`) |
+| [`experiments/E01_s2_pixel_baseline/run.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/experiments/E01_s2_pixel_baseline/run.py) | random forest and gradient boosting on the pixel series, permutation importance |
+| [`experiments/E02_temporal_nn/run.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/experiments/E02_temporal_nn/run.py) | TempCNN, pixel training loop |
+| [`experiments/E03_utae/run.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/experiments/E03_utae/run.py) | image tiles, U-TAE, tile training loop |
+| [`experiments/E04_frozen_geofm/run.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/experiments/E04_frozen_geofm/run.py) | the six foundation models (Prithvi, Clay, TerraMind, AgriFM, Presto, TESSERA), L-TAE, UPerNet head |
+| [`experiments/E05_prithvi_strategies/run.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/experiments/E05_prithvi_strategies/run.py) | Prithvi frozen, LoRA, fine-tuned or from scratch; label subsets |
+| [`experiments/compare_experiments.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/experiments/compare_experiments.py) | one table of all finished runs of E01–E04 and paired tests (block bootstrap, Holm) against the reference runs (E01 random forest, E03 U-TAE); E05 has its own tests (`experiments/E05_prithvi_strategies/report.py`) |
+
+Every `run.py` is self-contained: pixel samples, 5-fold spatial cross-validation, class weights, metrics and block
+bootstrap are written out in each file and are identical, so a change to one of these parts must be made in every
+`run.py`.
 
 Each experiment folder `experiments/E0<N>_<name>/` holds its `run.py` (settings at the top) and, after a run,
 `results/<region>/<run>/`. Region, encoder and quick-test mode can be set per Slurm job with

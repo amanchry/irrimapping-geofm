@@ -1,5 +1,5 @@
 """
-01_plan_blocks.py  —  the grid of 10.24 km blocks over the whole mapping area (no mask, no download)
+01_plan_blocks.py  —  the grid of 10.24 km blocks over the whole mapping area 
 ====================================================================================================
 
 What it does

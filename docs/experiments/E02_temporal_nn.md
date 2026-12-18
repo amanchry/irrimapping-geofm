@@ -101,12 +101,12 @@ read as a sequence instead of 168 separate features.
     | Missing months | interpolated | interpolated |
     | Uses position in the year | implicitly (each feature is one month) | yes, the flattened output keeps the order |
 
-    Code: `TempCNN` in [`pixelwise_run/nn_common.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/pixelwise_run/nn_common.py).
+    Code: `TempCNN` in [`experiments/E02_temporal_nn/run.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/experiments/E02_temporal_nn/run.py).
 
 ## How to run
 
 Script: [`experiments/E02_temporal_nn/run.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/experiments/E02_temporal_nn/run.py)
-(network: [`pixelwise_run/nn_common.py`](https://github.com/amanchry/irrimapping-geofm/blob/main/pixelwise_run/nn_common.py)).
+(self-contained: data loading, model, training and metrics in one file).
 
 ```bash
 sbatch --export=ALL,SCRIPT=experiments/E02_temporal_nn/run.py,EXPERIMENT_REGION=morocco jobs/step_gpu.sbatch

@@ -131,9 +131,9 @@ with the upstream code and with `PrestoEncoder`.
    share. The effect of zero embeddings on the spatial head at mask edges would have to be checked on the labelled
    tiles first. This fits the open choice of mask in [D19](../decisions.md#d19-two-class-experiments-cropland-extent-in-the-mapping-phase).
 2. **Explicit nodata for never-observed pixels.** Pixels without any clear month are written as nodata instead of
-   being classified from a zero vector (`main.py:403-431`); this study's `fill_time_torch` sets them to 0 and still
-   classifies them. For the maps, a separate nodata value (and a per-pixel count of clear months) would make such
-   pixels visible in the accuracy assessment.
+   being classified from a zero vector (`main.py:403-431`); the gap filling in E04's `PrestoEncoder._encode` sets
+   them to 0 and still classifies them. For the maps, a separate nodata value (and a per-pixel count of clear
+   months) would make such pixels visible in the accuracy assessment.
 3. **Resume and skip-if-exists per tile** (`main.py:361-387`, `main.py:582-585`), already partly present in
    `s2_download/`; a check that the same logic exists for the inference step of Phase 5.
 4. **Esri LULC as one more mask candidate**, aligned to the image grid with nearest-neighbour resampling

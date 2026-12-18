@@ -4,8 +4,8 @@ a8_geofm_tokens_figure.py  —  how each foundation model cuts one 128 px tile a
 
 One row per model: (left) the 128 x 128 px tile with the unit the encoder sees (patch grid; Presto and TESSERA: one
 encoder run per pixel, whose tokens are band groups x months (Presto) or clear months (TESSERA) of that pixel),
-(right) the 12 months and how they are grouped per encoder pass. Values are those of pixelwise_run/encoders.py
-and tile_common.GeoFMSegmenter. Writes docs/figures/geofm_tokens.png (Foundation models page).
+(right) the 12 months and how they are grouped per encoder pass. Values are those of experiments/E04_frozen_geofm/run.py
+(GeoFMSegmenter). Writes docs/figures/geofm_tokens.png (Foundation models page).
 
 Run (Mac):
     python tools/a8_geofm_tokens_figure.py
